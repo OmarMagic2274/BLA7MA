@@ -1,0 +1,206 @@
+:root {
+    --gold: #d4a853;
+    --dark: #151515;
+    --background: #101010;
+    --card: #202020;
+    --white: #ffffff;
+    --gray: #aaaaaa;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--background);
+    color: var(--white);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.navbar {
+    height: 75px;
+    background: var(--dark);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 8%;
+    border-bottom: 1px solid #333;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+    color: white;
+    text-decoration: none;
+}
+
+.logo span {
+    color: var(--gold);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+}
+
+.nav-links a:hover {
+    color: var(--gold);
+}
+
+.nav-register,
+button {
+    background: var(--gold);
+    color: #111;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.nav-links form {
+    margin: 0;
+}
+
+.auth-container {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 50px 20px;
+}
+
+.auth-card {
+    background: var(--card);
+    width: 100%;
+    max-width: 440px;
+    padding: 40px;
+    border-radius: 15px;
+    border: 1px solid #383838;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+}
+
+.auth-card h1 {
+    color: var(--gold);
+    text-align: center;
+    font-size: 35px;
+    margin-bottom: 12px;
+}
+
+.auth-card > p {
+    text-align: center;
+    color: var(--gray);
+    margin-bottom: 25px;
+}
+
+.auth-card label {
+    display: block;
+    margin: 15px 0 8px;
+}
+
+.auth-card input {
+    width: 100%;
+    padding: 14px;
+    border-radius: 7px;
+    border: 1px solid #444;
+    background: #151515;
+    color: white;
+    outline: none;
+}
+
+.auth-card input:focus {
+    border-color: var(--gold);
+}
+
+.auth-card button {
+    width: 100%;
+    margin-top: 25px;
+    font-size: 16px;
+}
+
+.auth-card button:hover,
+.nav-register:hover {
+    background: #edc474;
+}
+
+.auth-card a {
+    color: var(--gold);
+    text-decoration: none;
+}
+
+.auth-card form + p {
+    margin-top: 22px;
+    font-size: 14px;
+}
+
+.message {
+    padding: 12px;
+    margin: 15px auto;
+    border-radius: 7px;
+    text-align: center;
+}
+
+.success {
+    background: #183b28;
+    color: #8ee5a8;
+}
+
+.error {
+    background: #451e1e;
+    color: #ff9999;
+}
+
+footer {
+    text-align: center;
+    padding: 22px;
+    color: var(--gray);
+    background: var(--dark);
+    margin-top: auto;
+}
+
+@media (max-width: 600px) {
+    .navbar {
+        padding: 0 5%;
+    }
+
+    .auth-card {
+        padding: 25px;
+    }
+
+    .logo {
+        font-size: 22px;
+    }
+
+    .nav-links {
+        gap: 12px;
+    }
+}
+ .brand-icon {
+    width: 55px;
+    height: 55px;
+    background: var(--gold);
+    color: var(--dark);
+    font-size: 32px;
+    font-weight: bold;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    margin: 0 auto 20px;
+}
+
+.subtitle {
+    text-align: center;
+    color: var(--gray);
+    margin-bottom: 28px;
+}

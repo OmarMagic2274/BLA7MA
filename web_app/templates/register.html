@@ -1,0 +1,51 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Account | BLA7MA{% endblock %}
+
+{% block content %}
+
+<section class="auth-container">
+    <div class="auth-card">
+
+        <div class="brand-icon">B</div>
+
+        <h1>Create Account</h1>
+        <p class="subtitle">Join the BLA7MA Restaurant family</p>
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label>Username</label>
+            <input type="text" name="username"
+                   placeholder="Choose your username"
+                   minlength="3" required>
+
+            <label>Email Address</label>
+            <input type="email" name="email"
+                   placeholder="Enter your email"
+                   required>
+
+            <label>Password</label>
+            <input type="password" name="password"
+                   placeholder="Minimum 8 characters"
+                   minlength="8" required>
+
+            <label>Confirm Password</label>
+            <input type="password" name="confirm_password"
+                   placeholder="Confirm your password"
+                   required>
+
+            <button type="submit">Create Account</button>
+
+        </form>
+
+        <p class="bottom-text">
+            Already have an account?
+            <a href="{{ url_for('auth.login') }}">Login</a>
+        </p>
+
+    </div>
+</section>
+
+{% endblock %}

@@ -5,3 +5,11 @@ __pycache__/
 venv/
 .env
 .vscode/
+
+# Database files
+instance/
+*.db
+
+# Testing
+.coverage
+htmlcov/
