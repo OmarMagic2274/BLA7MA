@@ -8,89 +8,210 @@
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/menu.css') }}">
+
+    <style>
+        .filter-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin: 25px 0;
+        }
+
+        .filter-container input,
+        .filter-container select {
+            padding: 12px 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+            min-width: 200px;
+        }
+
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            font-size: 20px;
+        }
+
+        .food-card.hidden {
+            display: none;
+        }
+    </style>
 </head>
 
 <body>
 
-    <header class="navbar">
-        <h1>BLA<span>7</span>MA</h1>
-        <nav>
-            <a href="/menu">Menu</a>
-            <a href="/cart">Cart</a>
-            <a href="/dashboard">My Account</a>
-        </nav>
-    </header>
+<header class="navbar">
+    <h1>BLA<span>7</span>MA</h1>
 
-    <section class="hero">
-        <p>WELCOME TO BLA7MA</p>
-        <h2>Discover Our Menu</h2>
-        <p>Fresh ingredients. Authentic taste.</p>
-    </section>
+    <nav>
+        <a href="/menu">Menu</a>
+        <a href="/cart">Cart</a>
+        <a href="/dashboard">My Account</a>
+    </nav>
+</header>
 
-    <main class="menu-container">
+<section class="hero">
+    <p>WELCOME TO BLA7MA</p>
+    <h2>Discover Our Menu</h2>
+    <p>Fresh ingredients. Authentic taste.</p>
+</section>
 
-        <h2>Our Delicious Meals</h2>
+<main class="menu-container">
 
-        <div class="menu-grid">
+    <h2>Our Delicious Meals</h2>
 
-            {% for item in items %}
+    <!-- Search and Filters -->
 
-            <article class="food-card">
+    <div class="filter-container">
 
-                {% if item.image %}
-                <img src="{{ item.image }}" alt="{{ item.name }}">
-                {% endif %}
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search for a meal..."
+        >
 
-                <div class="food-info">
+        <select id="categoryFilter">
+            <option value="all">All Categories</option>
 
-                    <span class="category">
-                        {{ item.category }}
-                    </span>
+            {% set categories = items | map(attribute='category') | unique | list | sort %}
 
-                    <h3>{{ item.name | title }}</h3>
-
-                    {% if item.prices is mapping %}
-
-                        {% for size, price in item.prices.items() %}
-
-                        <div class="price-row">
-                            <span>{{ size | title }}</span>
-                            <span>{{ price }} EGP</span>
-                        </div>
-
-                        {% endfor %}
-
-                    {% else %}
-
-                        <p class="price">
-                            {{ item.prices }} EGP
-                        </p>
-
-                    {% endif %}
-
-                    {% if item.available %}
-
-                        <span class="available">Available</span>
-
-                    {% else %}
-
-                        <span class="unavailable">Unavailable</span>
-
-                    {% endif %}
-
-                </div>
-
-            </article>
-
+            {% for category in categories %}
+                <option value="{{ category | lower }}">
+                    {{ category }}
+                </option>
             {% endfor %}
 
-        </div>
+        </select>
 
-    </main>
+        <select id="availabilityFilter">
+            <option value="all">All Items</option>
+            <option value="available">Available Only</option>
+            <option value="unavailable">Unavailable Only</option>
+        </select>
 
-    <footer>
-        <p>&copy; 2026 BLA7MA Restaurant.</p>
-    </footer>
+    </div>
+
+    <div class="menu-grid" id="menuGrid">
+
+        {% for item in items %}
+
+        <article class="food-card"
+                 data-name="{{ item.name | lower }}"
+                 data-category="{{ item.category | lower }}"
+                 data-available="{{ 'available' if item.available else 'unavailable' }}">
+
+            {% if item.image %}
+                <img src="{{ item.image }}" alt="{{ item.name }}">
+            {% endif %}
+
+            <div class="food-info">
+
+                <span class="category">
+                    {{ item.category }}
+                </span>
+
+                <h3>{{ item.name | title }}</h3>
+
+                {% if item.prices is mapping %}
+
+                    {% for size, price in item.prices.items() %}
+
+                    <div class="price-row">
+                        <span>{{ size | title }}</span>
+                        <span>{{ price }} EGP</span>
+                    </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p class="price">
+                        {{ item.prices }} EGP
+                    </p>
+
+                {% endif %}
+
+                {% if item.available %}
+                    <span class="available">Available</span>
+                {% else %}
+                    <span class="unavailable">Unavailable</span>
+                {% endif %}
+
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+    <p id="noResults" class="no-results">
+        No meals found. Try another search!
+    </p>
+
+</main>
+
+<footer>
+    <p>&copy; 2026 BLA7MA Restaurant.</p>
+</footer>
+
+<script>
+
+    const searchInput = document.getElementById("searchInput");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const availabilityFilter = document.getElementById("availabilityFilter");
+
+    const cards = document.querySelectorAll(".food-card");
+    const noResults = document.getElementById("noResults");
+
+    function filterMenu() {
+
+        const searchValue = searchInput.value.toLowerCase().trim();
+        const selectedCategory = categoryFilter.value;
+        const selectedAvailability = availabilityFilter.value;
+
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+
+            const name = card.dataset.name;
+            const category = card.dataset.category;
+            const availability = card.dataset.available;
+
+            const matchesSearch = name.includes(searchValue);
+
+            const matchesCategory =
+                selectedCategory === "all" ||
+                category === selectedCategory;
+
+            const matchesAvailability =
+                selectedAvailability === "all" ||
+                availability === selectedAvailability;
+
+            if (
+                matchesSearch &&
+                matchesCategory &&
+                matchesAvailability
+            ) {
+                card.classList.remove("hidden");
+                visibleCount++;
+            } else {
+                card.classList.add("hidden");
+            }
+
+        });
+
+        noResults.style.display =
+            visibleCount === 0 ? "block" : "none";
+    }
+
+    searchInput.addEventListener("input", filterMenu);
+    categoryFilter.addEventListener("change", filterMenu);
+    availabilityFilter.addEventListener("change", filterMenu);
+
+</script>
 
 </body>
 </html>

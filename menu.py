@@ -1,4 +1,4 @@
-menu = {
+MENU = {
     "rice": {"small": 25, "medium": 40, "large": 60},
 
     "pasta": {"small": 30, "medium": 50, "large": 70},
@@ -27,3 +27,29 @@ menu = {
 
     "spiro spathis": 18
 }
+def display_menu():
+    print("\n========== BLA7MA MENU ==========")
+
+    for item, prices in MENU.items():
+        if isinstance(prices, dict):
+            print(f"\n{item.title()}:")
+            for size, price in prices.items():
+                print(f"  {size.title()}: {price} EGP")
+        else:
+            print(f"{item.title()}: {prices} EGP")
+
+    print("\n=================================")
+
+
+def get_item_price(item, size=None):
+    if item not in MENU:
+        raise ValueError("Item not found!")
+
+    prices = MENU[item]
+
+    if isinstance(prices, dict):
+        if size not in prices:
+            raise ValueError("Invalid size!")
+        return prices[size]
+
+    return prices

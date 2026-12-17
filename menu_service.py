@@ -1,5 +1,4 @@
-from menu import menu as MENU
-
+from menu import MENU
 
 CATEGORIES = {
     "rice": "Meals",
