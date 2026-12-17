@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLA7MA | Shopping Cart</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/cart.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">BLA<span>7</span>MA</div>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/cart" class="active">My Cart</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="heading">
+        <p class="eyebrow">YOUR ORDER</p>
+        <h1>Shopping <span>Cart</span></h1>
+        <p>Fresh food, just a few clicks away.</p>
+    </section>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="layout">
+
+        <section class="menu-section">
+            <h2>Our Menu</h2>
+
+            <div class="menu-grid">
+                {% for item, prices in menu.items() %}
+                    <article class="food-card">
+                        <h3>{{ item.title() }}</h3>
+
+                        <form action="{{ url_for('add_to_cart') }}"
+                              method="POST">
+
+                            <input type="hidden" name="item"
+                                   value="{{ item }}">
+
+                            {% if prices is mapping %}
+                                <label>Choose Size</label>
+                                <select name="size" required>
+                                    {% for size, price in prices.items() %}
+                                        <option value="{{ size }}">
+                                            {{ size.title() }} - {{ price }} EGP
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            {% else %}
+                                <p class="price">{{ prices }} EGP</p>
+                            {% endif %}
+
+                            <button type="submit">Add to Cart +</button>
+                        </form>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="cart-section">
+            <h2>Your Cart</h2>
+
+            {% if cart %}
+                {% for item in cart %}
+                    <div class="cart-item">
+                        <div>
+                            <h3>{{ item.item.title() }}</h3>
+                            <p>
+                                {{ item.size or 'Regular' }}
+                                · {{ item.unit_price }} EGP each
+                            </p>
+                            <strong>
+                                {{ item.unit_price * item.quantity }} EGP
+                            </strong>
+                        </div>
+
+                        <div class="actions">
+                            <form action="{{ url_for('update_cart') }}"
+                                  method="POST">
+                                <input type="hidden" name="item"
+                                       value="{{ item.item }}">
+                                <input type="hidden" name="size"
+                                       value="{{ item.size or '' }}">
+                                <input type="number" name="quantity"
+                                       min="1" value="{{ item.quantity }}">
+                                <button type="submit">Update</button>
+                            </form>
+
+                            <form action="{{ url_for('remove_from_cart') }}"
+                                  method="POST">
+                                <input type="hidden" name="item"
+                                       value="{{ item.item }}">
+                                <input type="hidden" name="size"
+                                       value="{{ item.size or '' }}">
+                                <button class="remove" type="submit">
+                                    Remove
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+
+                <div class="totals">
+                    <p>Subtotal <strong>{{ "%.2f"|format(totals.subtotal) }} EGP</strong></p>
+                    <p>Tax (10%) <strong>{{ "%.2f"|format(totals.tax) }} EGP</strong></p>
+                    <div class="total">
+                        Total
+                        <strong>{{ "%.2f"|format(totals.total) }} EGP</strong>
+                    </div>
+                </div>
+
+<form action="{{ url_for('checkout') }}" method="POST"
+style="margin-top:25px;">
+
+<button type="submit"
+      style="width:100%; padding:16px; font-size:17px;">
+  Place Order
+</button>
+
+</form>
+
+
+            {% else %}
+                <div class="empty">
+                    <h3>Your cart is empty</h3>
+                    <p>Choose something delicious from our menu!</p>
+                </div>
+            {% endif %}
+        </section>
+
+    </div>
+</main>
+
+<script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+
+</body>
+</html>
