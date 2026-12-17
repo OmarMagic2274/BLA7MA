@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLA7MA | Menu Management</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/menu.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <h1>BLA<span>7</span>MA</h1>
+    <nav>
+        <a href="/menu">View Menu</a>
+        <a href="/dashboard">Dashboard</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <p>ADMIN CONTROL PANEL</p>
+    <h2>Menu Management</h2>
+    <p>Manage restaurant meals and prices.</p>
+</section>
+
+<main class="admin-container">
+
+    {% for message in get_flashed_messages() %}
+        <p class="notification">{{ message }}</p>
+    {% endfor %}
+
+    <section class="admin-panel">
+
+        <h2>Add New Item</h2>
+
+        <form action="/admin/menu/add" method="POST">
+
+            <label>Item Name</label>
+            <input type="text" name="name" required>
+
+            <label>Category</label>
+
+            <select name="category" required>
+                <option>Meals</option>
+                <option>Sandwiches</option>
+                <option>Main Dishes</option>
+                <option>Appetizers</option>
+                <option>Pizza</option>
+                <option>Drinks</option>
+            </select>
+
+            <label>Pricing Type</label>
+
+            <select name="pricing_type" id="pricing_type">
+                <option value="single">Single Price</option>
+                <option value="sizes">Multiple Sizes</option>
+            </select>
+
+            <div id="single_price">
+                <label>Price (EGP)</label>
+                <input type="number" name="price"
+                       min="0.01" step="0.01" required>
+            </div>
+
+            <div id="size_prices" hidden>
+
+                <label>Small Price</label>
+                <input type="number" name="small_price"
+                       min="0.01" step="0.01" disabled>
+
+                <label>Medium Price</label>
+                <input type="number" name="medium_price"
+                       min="0.01" step="0.01" disabled>
+
+                <label>Large Price</label>
+                <input type="number" name="large_price"
+                       min="0.01" step="0.01" disabled>
+
+            </div>
+
+            <button type="submit" class="btn">
+                Add Item
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="admin-panel">
+
+        <h2>Current Menu Items</h2>
+
+        <div class="table-wrapper">
+
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in items %}
+
+                    <tr>
+
+                        <td>{{ item.name | title }}</td>
+                        <td>{{ item.category }}</td>
+
+                        <td>
+                            {% if item.prices is mapping %}
+
+                                {% for size, price in item.prices.items() %}
+                                    {{ size | title }}: {{ price }} EGP
+                                    <br>
+                                {% endfor %}
+
+                            {% else %}
+                                {{ item.prices }} EGP
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if item.available %}
+                                <span class="available">Available</span>
+                            {% else %}
+                                <span class="unavailable">Unavailable</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+
+                            <form action="/admin/menu/update" method="POST">
+
+                                <input type="hidden" name="name"
+                                       value="{{ item.name }}">
+
+                                {% if item.prices is mapping %}
+
+                                    {% for size, price in item.prices.items() %}
+
+                                        <label>{{ size | title }}</label>
+
+                                        <input type="number"
+                                               name="price_{{ size }}"
+                                               value="{{ price }}"
+                                               min="0.01"
+                                               step="0.01" required>
+
+                                    {% endfor %}
+
+                                {% else %}
+
+                                    <input type="number" name="price"
+                                           value="{{ item.prices }}"
+                                           min="0.01"
+                                           step="0.01" required>
+
+                                {% endif %}
+
+                                <button class="btn" type="submit">
+                                    Update Price
+                                </button>
+
+                            </form>
+
+                            <form action="/admin/menu/availability"
+                                  method="POST">
+
+                                <input type="hidden" name="name"
+                                       value="{{ item.name }}">
+
+                                <button class="btn" type="submit">
+                                    Change Status
+                                </button>
+
+                            </form>
+
+                            <form action="/admin/menu/delete"
+                                  method="POST"
+                                  onsubmit="return confirm('Delete this item?')">
+
+                                <input type="hidden" name="name"
+                                       value="{{ item.name }}">
+
+                                <button class="btn-danger" type="submit">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>&copy; 2026 BLA7MA Restaurant.</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/menu.js') }}"></script>
+
+</body>
+</html>
