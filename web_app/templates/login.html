@@ -1,0 +1,52 @@
+
+{% extends "base.html" %}
+
+{% block title %}Login | BLA7MA{% endblock %}
+
+{% block content %}
+
+<section class="auth-container">
+    <div class="auth-card">
+
+        <div class="brand-icon">B</div>
+
+        <h1>Welcome Back</h1>
+
+        <p class="subtitle">
+            Login to your BLA7MA account
+        </p>
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label>Email Address</label>
+            <input
+                type="email"
+                name="email"
+                placeholder="Enter your email"
+                required
+            >
+
+            <label>Password</label>
+            <input
+                type="password"
+                name="password"
+                placeholder="Enter your password"
+                required
+            >
+
+            <button type="submit">Login</button>
+
+        </form>
+
+        <p class="bottom-text">
+            Don't have an account?
+            <a href="{{ url_for('auth.register') }}">
+                Create Account
+            </a>
+        </p>
+
+    </div>
+</section>
+
+{% endblock %}
