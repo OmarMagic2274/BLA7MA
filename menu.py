@@ -27,6 +27,9 @@ MENU = {
 
     "spiro spathis": 18
 }
+
+menu = MENU
+
 def display_menu():
     print("\n========== BLA7MA MENU ==========")
 
