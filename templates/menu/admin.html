@@ -1,223 +1,196 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BLA7MA | Menu Management</title>
-
+    <title>BLA7MA | Admin Menu</title>
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/menu.css') }}">
+
+    <style>
+        body {
+            background: #101010;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1, h2 { color: #d4a853; }
+
+        .card {
+            background: #202020;
+            padding: 22px;
+            margin: 20px 0;
+            border-radius: 12px;
+        }
+
+        input, select {
+            padding: 11px;
+            margin: 6px;
+            border-radius: 6px;
+            border: 1px solid #555;
+            background: #151515;
+            color: white;
+            max-width: 100%;
+        }
+
+        button {
+            padding: 11px 18px;
+            background: #d4a853;
+            color: #111;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px;
+        }
+
+        .item {
+            border-bottom: 1px solid #444;
+            padding: 15px 0;
+        }
+
+        .message {
+            padding: 12px;
+            background: #333;
+            margin: 10px 0;
+            border-radius: 6px;
+        }
+
+        a { color: #d4a853; }
+    </style>
 </head>
 
 <body>
+<div class="container">
 
-<header class="navbar">
-    <h1>BLA<span>7</span>MA</h1>
-    <nav>
-        <a href="/menu">View Menu</a>
-        <a href="/dashboard">Dashboard</a>
-    </nav>
-</header>
+    <h1>BLA7MA Admin Panel</h1>
+    <p>Manage your restaurant menu.</p>
 
-<section class="hero">
-    <p>ADMIN CONTROL PANEL</p>
-    <h2>Menu Management</h2>
-    <p>Manage restaurant meals and prices.</p>
-</section>
+    <p>
+        <a href="{{ url_for('menu.index') }}">View Menu</a> |
+        <a href="{{ url_for('dashboard.index') }}">Dashboard</a>
+    </p>
 
-<main class="admin-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
 
-    {% for message in get_flashed_messages() %}
-        <p class="notification">{{ message }}</p>
-    {% endfor %}
+    <section class="card">
+        <h2>Add New Meal</h2>
 
-    <section class="admin-panel">
+        <form action="{{ url_for('menu.add_menu') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-        <h2>Add New Item</h2>
+            <input type="text" name="name"
+                   placeholder="Meal name" required>
 
-        <form action="/admin/menu/add" method="POST">
+            <input type="text" name="category"
+                   placeholder="Category" required>
 
-            <label>Item Name</label>
-            <input type="text" name="name" required>
-
-            <label>Category</label>
-
-            <select name="category" required>
-                <option>Meals</option>
-                <option>Sandwiches</option>
-                <option>Main Dishes</option>
-                <option>Appetizers</option>
-                <option>Pizza</option>
-                <option>Drinks</option>
+            <select name="pricing_type">
+                <option value="single">One Price</option>
+                <option value="sizes">Different Sizes</option>
             </select>
 
-            <label>Pricing Type</label>
+            <input type="number" name="price"
+                   placeholder="Price" min="0.01" step="0.01">
 
-            <select name="pricing_type" id="pricing_type">
-                <option value="single">Single Price</option>
-                <option value="sizes">Multiple Sizes</option>
-            </select>
+            <input type="number" name="small_price"
+                   placeholder="Small price" min="0.01" step="0.01">
 
-            <div id="single_price">
-                <label>Price (EGP)</label>
-                <input type="number" name="price"
-                       min="0.01" step="0.01" required>
-            </div>
+            <input type="number" name="medium_price"
+                   placeholder="Medium price" min="0.01" step="0.01">
 
-            <div id="size_prices" hidden>
+            <input type="number" name="large_price"
+                   placeholder="Large price" min="0.01" step="0.01">
 
-                <label>Small Price</label>
-                <input type="number" name="small_price"
-                       min="0.01" step="0.01" disabled>
-
-                <label>Medium Price</label>
-                <input type="number" name="medium_price"
-                       min="0.01" step="0.01" disabled>
-
-                <label>Large Price</label>
-                <input type="number" name="large_price"
-                       min="0.01" step="0.01" disabled>
-
-            </div>
-
-            <button type="submit" class="btn">
-                Add Item
-            </button>
-
+            <button type="submit">Add Meal</button>
         </form>
-
     </section>
 
-    <section class="admin-panel">
+    <section class="card">
+        <h2>Current Menu</h2>
 
-        <h2>Current Menu Items</h2>
+        {% for item in items %}
+            <div class="item">
 
-        <div class="table-wrapper">
+                <h3>{{ item.name | title }}</h3>
+                <p>Category: {{ item.category }}</p>
 
-            <table class="admin-table">
+                <p>
+                    Status:
+                    {{ "Available" if item.available else "Unavailable" }}
+                </p>
 
-                <thead>
-                    <tr>
-                        <th>Item</th>
-                        <th>Category</th>
-                        <th>Price</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
+                <form action="{{ url_for('menu.update_menu') }}"
+                      method="POST">
 
-                <tbody>
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
 
-                    {% for item in items %}
+                    <input type="hidden" name="name"
+                           value="{{ item.name }}">
 
-                    <tr>
+                    {% if item.prices is mapping %}
+                        {% for size, price in item.prices.items() %}
+                            <input type="number"
+                                   name="price_{{ size }}"
+                                   value="{{ price }}"
+                                   min="0.01" step="0.01"
+                                   required>
+                        {% endfor %}
+                    {% else %}
+                        <input type="number" name="price"
+                               value="{{ item.prices }}"
+                               min="0.01" step="0.01"
+                               required>
+                    {% endif %}
 
-                        <td>{{ item.name | title }}</td>
-                        <td>{{ item.category }}</td>
+                    <button type="submit">Update Price</button>
+                </form>
 
-                        <td>
-                            {% if item.prices is mapping %}
+                <form action="{{ url_for('menu.change_menu_availability') }}"
+                      method="POST">
 
-                                {% for size, price in item.prices.items() %}
-                                    {{ size | title }}: {{ price }} EGP
-                                    <br>
-                                {% endfor %}
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
 
-                            {% else %}
-                                {{ item.prices }} EGP
-                            {% endif %}
-                        </td>
+                    <input type="hidden" name="name"
+                           value="{{ item.name }}">
 
-                        <td>
-                            {% if item.available %}
-                                <span class="available">Available</span>
-                            {% else %}
-                                <span class="unavailable">Unavailable</span>
-                            {% endif %}
-                        </td>
+                    <button type="submit">
+                        {{ "Disable" if item.available else "Enable" }}
+                    </button>
+                </form>
 
-                        <td>
+                <form action="{{ url_for('menu.delete_menu') }}"
+                      method="POST"
+                      onsubmit="return confirm('Delete this meal?');">
 
-                            <form action="/admin/menu/update" method="POST">
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
 
-                                <input type="hidden" name="name"
-                                       value="{{ item.name }}">
+                    <input type="hidden" name="name"
+                           value="{{ item.name }}">
 
-                                {% if item.prices is mapping %}
+                    <button type="submit">Delete Meal</button>
+                </form>
 
-                                    {% for size, price in item.prices.items() %}
-
-                                        <label>{{ size | title }}</label>
-
-                                        <input type="number"
-                                               name="price_{{ size }}"
-                                               value="{{ price }}"
-                                               min="0.01"
-                                               step="0.01" required>
-
-                                    {% endfor %}
-
-                                {% else %}
-
-                                    <input type="number" name="price"
-                                           value="{{ item.prices }}"
-                                           min="0.01"
-                                           step="0.01" required>
-
-                                {% endif %}
-
-                                <button class="btn" type="submit">
-                                    Update Price
-                                </button>
-
-                            </form>
-
-                            <form action="/admin/menu/availability"
-                                  method="POST">
-
-                                <input type="hidden" name="name"
-                                       value="{{ item.name }}">
-
-                                <button class="btn" type="submit">
-                                    Change Status
-                                </button>
-
-                            </form>
-
-                            <form action="/admin/menu/delete"
-                                  method="POST"
-                                  onsubmit="return confirm('Delete this item?')">
-
-                                <input type="hidden" name="name"
-                                       value="{{ item.name }}">
-
-                                <button class="btn-danger" type="submit">
-                                    Delete
-                                </button>
-
-                            </form>
-
-                        </td>
-
-                    </tr>
-
-                    {% endfor %}
-
-                </tbody>
-
-            </table>
-
-        </div>
-
+            </div>
+        {% else %}
+            <p>No menu items found.</p>
+        {% endfor %}
     </section>
 
-</main>
-
-<footer>
-    <p>&copy; 2026 BLA7MA Restaurant.</p>
-</footer>
-
-<script src="{{ url_for('static', filename='js/menu.js') }}"></script>
-
+</div>
 </body>
 </html>

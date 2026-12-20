@@ -1,0 +1,101 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLA7MA | My Cart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cart.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">BLA<span>7</span>MA</div>
+    <nav>
+        <a href="{{ url_for('cart.home') }}">Home</a>
+        <a href="{{ url_for('cart.view_cart') }}">My Cart</a>
+
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('dashboard.index') }}">Dashboard</a>
+            <form action="{{ url_for('auth.logout') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Logout</button>
+            </form>
+        {% else %}
+            <a href="{{ url_for('auth.login') }}">Login</a>
+            <a href="{{ url_for('auth.register') }}">Register</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main class="container">
+    <section class="heading">
+        <p class="eyebrow">YOUR ORDER</p>
+        <h1>Shopping <span>Cart</span></h1>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="cart-section">
+        <h2>Your Cart</h2>
+
+        {% if cart %}
+            {% for item in cart %}
+                <div class="cart-item">
+                    <div>
+                        <h3>{{ item.item.title() }}</h3>
+                        <p>{{ item.size or 'Regular' }} · {{ item.unit_price }} EGP each</p>
+                        <strong>{{ item.unit_price * item.quantity }} EGP</strong>
+                    </div>
+
+                    <div class="actions">
+                        <form action="{{ url_for('cart.update_cart') }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="item" value="{{ item.item }}">
+                            <input type="hidden" name="size" value="{{ item.size or '' }}">
+                            <input type="number" name="quantity" min="1" value="{{ item.quantity }}">
+                            <button type="submit">Update</button>
+                        </form>
+
+                        <form action="{{ url_for('cart.remove_from_cart') }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="item" value="{{ item.item }}">
+                            <input type="hidden" name="size" value="{{ item.size or '' }}">
+                            <button class="remove" type="submit">Remove</button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+
+            <div class="totals">
+                <p>Subtotal <strong>{{ "%.2f"|format(totals.subtotal) }} EGP</strong></p>
+                <p>Tax (10%) <strong>{{ "%.2f"|format(totals.tax) }} EGP</strong></p>
+                <div class="total">
+                    Total <strong>{{ "%.2f"|format(totals.total) }} EGP</strong>
+                </div>
+            </div>
+
+            <form action="{{ url_for('cart.checkout') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" style="width:100%; margin-top:20px;">
+                    Place Order
+                </button>
+            </form>
+
+        {% else %}
+            <div class="empty">
+                <h3>Your cart is empty</h3>
+                <p>Go to Home and choose your favorite food.</p>
+                <a href="{{ url_for('cart.home') }}">Browse Menu</a>
+            </div>
+        {% endif %}
+    </section>
+</main>
+
+</body>
+</html>

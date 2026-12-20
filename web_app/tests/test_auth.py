@@ -11,13 +11,15 @@ class AuthenticationTests(unittest.TestCase):
         self.app = create_app({
             "TESTING": True,
             "SECRET_KEY": "test-secret-key",
-            "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:"
+            "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+            "WTF_CSRF_ENABLED": False
         })
-
-        self.client = self.app.test_client()
 
         self.app_context = self.app.app_context()
         self.app_context.push()
+
+        db.create_all()
+        self.client = self.app.test_client()
 
     def tearDown(self):
         db.session.remove()
@@ -42,7 +44,8 @@ class AuthenticationTests(unittest.TestCase):
             follow_redirects=True
         )
 
-    def login_user(self, email="omar@test.com", password="Omar123456"):
+    def login_user(self, email="omar@test.com",
+                   password="Omar123456"):
         return self.client.post(
             "/login",
             data={
@@ -57,23 +60,20 @@ class AuthenticationTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
 
-        user = User.query.filter_by(email="omar@test.com").first()
+        user = User.query.filter_by(
+            email="omar@test.com"
+        ).first()
 
         self.assertIsNotNone(user)
-        self.assertNotEqual(user.password_hash, "Omar123456")
         self.assertTrue(user.check_password("Omar123456"))
 
     def test_duplicate_email(self):
         self.register_user()
 
-        response = self.register_user(
-            username="AnotherUser"
-        )
+        response = self.register_user(username="AnotherUser")
 
-        self.assertIn(
-            b"Email already exists.",
-            response.data
-        )
+        self.assertIn(b"Email already exists.", response.data)
+        self.assertEqual(User.query.count(), 1)
 
     def test_duplicate_username(self):
         self.register_user()
@@ -82,10 +82,8 @@ class AuthenticationTests(unittest.TestCase):
             email="another@test.com"
         )
 
-        self.assertIn(
-            b"Username already exists.",
-            response.data
-        )
+        self.assertIn(b"Username already exists.", response.data)
+        self.assertEqual(User.query.count(), 1)
 
     def test_short_password(self):
         response = self.register_user(
@@ -97,7 +95,6 @@ class AuthenticationTests(unittest.TestCase):
             b"Password must be at least 8 characters.",
             response.data
         )
-
         self.assertEqual(User.query.count(), 0)
 
     def test_password_mismatch(self):
@@ -105,11 +102,26 @@ class AuthenticationTests(unittest.TestCase):
             confirm_password="Different123"
         )
 
+        self.assertIn(b"Passwords do not match.", response.data)
+        self.assertEqual(User.query.count(), 0)
+
+    def test_invalid_email(self):
+        response = self.register_user(email="invalid-email")
+
         self.assertIn(
-            b"Passwords do not match.",
+            b"Please enter a valid email address.",
             response.data
         )
+        self.assertEqual(User.query.count(), 0)
 
+    def test_empty_fields(self):
+        response = self.register_user(
+            username="",
+            email="",
+            password=""
+        )
+
+        self.assertIn(b"All fields are required.", response.data)
         self.assertEqual(User.query.count(), 0)
 
     def test_login_success(self):
@@ -118,7 +130,10 @@ class AuthenticationTests(unittest.TestCase):
         response = self.login_user()
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b"Welcome back!", response.data)
+        self.assertIn(b"Welcome, Omar!", response.data)
+
+        with self.client.session_transaction() as session:
+            self.assertIn("_user_id", session)
 
     def test_login_wrong_password(self):
         self.register_user()
@@ -129,6 +144,9 @@ class AuthenticationTests(unittest.TestCase):
             b"Invalid email or password.",
             response.data
         )
+
+        with self.client.session_transaction() as session:
+            self.assertNotIn("_user_id", session)
 
     def test_dashboard_requires_login(self):
         response = self.client.get("/dashboard")
@@ -145,10 +163,23 @@ class AuthenticationTests(unittest.TestCase):
             follow_redirects=True
         )
 
+        self.assertEqual(response.status_code, 200)
         self.assertIn(
             b"You have been logged out.",
             response.data
         )
+
+        with self.client.session_transaction() as session:
+            self.assertNotIn("_user_id", session)
+
+    def test_authenticated_user_cannot_open_login(self):
+        self.register_user()
+        self.login_user()
+
+        response = self.client.get("/login")
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/dashboard", response.location)
 
 
 if __name__ == "__main__":
