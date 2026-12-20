@@ -1,0 +1,81 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLA7MA | Order Confirmed</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cart.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">BLA<span>7</span>MA</div>
+    <nav>
+        <a href="{{ url_for('cart.view_cart') }}">My Cart</a>
+        <a href="{{ url_for('menu.index') }}">Menu</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="cart-section" style="max-width:750px; margin:auto;">
+
+        <div style="text-align:center; padding:30px 10px;">
+            <h1 style="color:#d4a640; font-size:38px;">
+                Order Confirmed!
+            </h1>
+            <p style="color:#aaa; margin-top:15px;">
+                Thank you for choosing BLA7MA.
+            </p>
+            <p>Order Number: #{{ order.id }}</p>
+            <p>Status: {{ order.status }}</p>
+        </div>
+
+        <h2>Order Summary</h2>
+
+        {% for item in order.items %}
+        <div class="cart-item">
+            <div>
+                <h3>{{ item.item_name.title() }}</h3>
+                <p>Size: {{ item.size or "Regular" }}</p>
+                <p>Quantity: {{ item.quantity }}</p>
+            </div>
+
+            <strong>
+                {{ "%.2f"|format(item.unit_price * item.quantity) }} EGP
+            </strong>
+        </div>
+        {% endfor %}
+
+        <div class="totals">
+            <p>
+                Subtotal
+                <strong>{{ "%.2f"|format(order.subtotal) }} EGP</strong>
+            </p>
+
+            <p>
+                Tax (10%)
+                <strong>{{ "%.2f"|format(order.tax) }} EGP</strong>
+            </p>
+
+            <div class="total">
+                Total
+                <strong>{{ "%.2f"|format(order.total) }} EGP</strong>
+            </div>
+        </div>
+
+        <div style="text-align:center; margin-top:30px;">
+            <a href="{{ url_for('menu.index') }}"
+               style="display:inline-block;background:#d4a640;color:#111;padding:14px 25px;border-radius:7px;text-decoration:none;font-weight:bold;">
+                Back to Menu
+            </a>
+        </div>
+
+    </section>
+</main>
+
+</body>
+</html>

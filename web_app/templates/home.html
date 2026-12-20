@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLA7MA | Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cart.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">BLA<span>7</span>MA</div>
+    <nav>
+        <a href="{{ url_for('cart.home') }}">Home</a>
+        <a href="{{ url_for('cart.view_cart') }}">My Cart</a>
+
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('dashboard.index') }}">Dashboard</a>
+            <form action="{{ url_for('auth.logout') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Logout</button>
+            </form>
+        {% else %}
+            <a href="{{ url_for('auth.login') }}">Login</a>
+            <a href="{{ url_for('auth.register') }}">Register</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main class="container">
+    <section class="heading">
+        <p class="eyebrow">WELCOME TO BLA7MA</p>
+        <h1>Our <span>Menu</span></h1>
+        <p>Choose your favorite food.</p>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="menu-section">
+        <div class="menu-grid">
+            {% for item, prices in menu.items() %}
+                <article class="food-card">
+                    <h3>{{ item.title() }}</h3>
+
+                    <form action="{{ url_for('cart.add_to_cart') }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="item" value="{{ item }}">
+
+                        {% if prices is mapping %}
+                            <label>Choose Size</label>
+                            <select name="size" required>
+                                {% for size, price in prices.items() %}
+                                    <option value="{{ size }}">
+                                        {{ size.title() }} - {{ price }} EGP
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        {% else %}
+                            <p class="price">{{ prices }} EGP</p>
+                        {% endif %}
+
+                        <button type="submit">Add to Cart +</button>
+                    </form>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+</main>
+
+</body>
+</html>

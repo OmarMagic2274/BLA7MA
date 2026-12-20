@@ -1,0 +1,367 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BLA7MA | Menu</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/menu.css') }}">
+
+    <style>
+        .filter-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin: 25px 0;
+        }
+
+        .filter-container input,
+        .filter-container select {
+            padding: 12px 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+            min-width: 200px;
+        }
+
+        .food-card.hidden {
+            display: none;
+        }
+
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            font-size: 20px;
+        }
+
+        .food-card form {
+            margin-top: 15px;
+        }
+
+        .food-card form select {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 7px;
+        }
+
+        .food-card button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .food-card button:disabled {
+            background: #777;
+            cursor: not-allowed;
+        }
+
+        .message {
+            text-align: center;
+            padding: 12px;
+            margin: 15px auto;
+            border-radius: 7px;
+        }
+
+        .success {
+            background: #183b28;
+            color: #8ee5a8;
+        }
+
+        .error {
+            background: #451e1e;
+            color: #ff9999;
+        }
+
+        .food-card img {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <h1>BLA<span>7</span>MA</h1>
+
+    <nav>
+        <a href="{{ url_for('menu.index') }}">Menu</a>
+
+        <a href="{{ url_for('cart.view_cart') }}">My Cart</a>
+
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('dashboard.index') }}">Dashboard</a>
+
+            {% if current_user.is_admin %}
+                <a href="{{ url_for('menu.admin_menu') }}">Admin</a>
+            {% endif %}
+        {% else %}
+            <a href="{{ url_for('auth.login') }}">Login</a>
+            <a href="{{ url_for('auth.register') }}">Register</a>
+        {% endif %}
+    </nav>
+
+</header>
+
+<section class="hero">
+
+    <p>WELCOME TO BLA7MA</p>
+
+    <h2>Discover Our Menu</h2>
+
+    <p>Fresh ingredients. Authentic taste.</p>
+
+</section>
+
+<main class="menu-container">
+
+    <h2>Our Delicious Meals</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="filter-container">
+
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search for a meal..."
+        >
+
+        <select id="categoryFilter">
+
+            <option value="all">All Categories</option>
+
+            {% set categories = items | map(attribute='category') | unique | list | sort %}
+
+            {% for category in categories %}
+                <option value="{{ category | lower }}">
+                    {{ category }}
+                </option>
+            {% endfor %}
+
+        </select>
+
+        <select id="availabilityFilter">
+
+            <option value="all">All Items</option>
+            <option value="available">Available Only</option>
+            <option value="unavailable">Unavailable Only</option>
+
+        </select>
+
+    </div>
+
+    <div class="menu-grid" id="menuGrid">
+
+        {% for item in items %}
+
+        <article class="food-card"
+
+            data-name="{{ item.name | lower }}"
+
+            data-category="{{ item.category | lower }}"
+
+            data-available="{{ 'available' if item.available else 'unavailable' }}">
+
+            {% if item.image %}
+
+                <img
+                    src="{{ item.image }}"
+                    alt="{{ item.name }}"
+                    loading="lazy"
+                >
+
+            {% endif %}
+
+            <div class="food-info">
+
+                <span class="category">
+                    {{ item.category }}
+                </span>
+
+                <h3>{{ item.name | title }}</h3>
+
+                {% if item.prices is mapping %}
+
+                    {% for size, price in item.prices.items() %}
+
+                        <div class="price-row">
+
+                            <span>{{ size | title }}</span>
+
+                            <span>{{ price }} EGP</span>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p class="price">
+                        {{ item.prices }} EGP
+                    </p>
+
+                {% endif %}
+
+                {% if item.available %}
+
+                    <span class="available">Available</span>
+
+                {% else %}
+
+                    <span class="unavailable">Unavailable</span>
+
+                {% endif %}
+
+                <form
+                    action="{{ url_for('cart.add_to_cart') }}"
+                    method="POST">
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <input
+                        type="hidden"
+                        name="item"
+                        value="{{ item.name }}"
+                    >
+
+                    {% if item.prices is mapping %}
+
+                        <label>Choose Size</label>
+
+                        <select name="size" required>
+
+                            {% for size, price in item.prices.items() %}
+
+                                <option value="{{ size }}">
+                                    {{ size | title }} - {{ price }} EGP
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    {% endif %}
+
+                    <button
+                        type="submit"
+                        {% if not item.available %}disabled{% endif %}>
+
+                        {% if item.available %}
+                            Add to Cart +
+                        {% else %}
+                            Currently Unavailable
+                        {% endif %}
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+    <p id="noResults" class="no-results">
+        No meals found. Try another search!
+    </p>
+
+</main>
+
+<footer>
+    <p>&copy; 2026 BLA7MA Restaurant. All rights reserved.</p>
+</footer>
+
+<script>
+
+const searchInput = document.getElementById("searchInput");
+const categoryFilter = document.getElementById("categoryFilter");
+const availabilityFilter = document.getElementById("availabilityFilter");
+
+const cards = document.querySelectorAll(".food-card");
+const noResults = document.getElementById("noResults");
+
+function filterMenu() {
+
+    const searchValue = searchInput.value.toLowerCase().trim();
+
+    const selectedCategory = categoryFilter.value;
+
+    const selectedAvailability = availabilityFilter.value;
+
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+
+        const name = card.dataset.name;
+        const category = card.dataset.category;
+        const availability = card.dataset.available;
+
+        const matchesSearch = name.includes(searchValue);
+
+        const matchesCategory =
+            selectedCategory === "all" ||
+            category === selectedCategory;
+
+        const matchesAvailability =
+            selectedAvailability === "all" ||
+            availability === selectedAvailability;
+
+        if (
+            matchesSearch &&
+            matchesCategory &&
+            matchesAvailability
+        ) {
+
+            card.classList.remove("hidden");
+
+            visibleCount++;
+
+        } else {
+
+            card.classList.add("hidden");
+
+        }
+
+    });
+
+    noResults.style.display =
+        visibleCount === 0 ? "block" : "none";
+
+}
+
+searchInput.addEventListener("input", filterMenu);
+
+categoryFilter.addEventListener("change", filterMenu);
+
+availabilityFilter.addEventListener("change", filterMenu);
+
+</script>
+
+</body>
+</html>

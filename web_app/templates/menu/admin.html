@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLA7MA | Admin Menu</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/menu.css') }}">
+
+    <style>
+        body {
+            background: #101010;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1, h2 { color: #d4a853; }
+
+        .card {
+            background: #202020;
+            padding: 22px;
+            margin: 20px 0;
+            border-radius: 12px;
+        }
+
+        input, select {
+            padding: 11px;
+            margin: 6px;
+            border-radius: 6px;
+            border: 1px solid #555;
+            background: #151515;
+            color: white;
+            max-width: 100%;
+        }
+
+        button {
+            padding: 11px 18px;
+            background: #d4a853;
+            color: #111;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px;
+        }
+
+        .item {
+            border-bottom: 1px solid #444;
+            padding: 15px 0;
+        }
+
+        .message {
+            padding: 12px;
+            background: #333;
+            margin: 10px 0;
+            border-radius: 6px;
+        }
+
+        a { color: #d4a853; }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>BLA7MA Admin Panel</h1>
+    <p>Manage your restaurant menu.</p>
+
+    <p>
+        <a href="{{ url_for('menu.index') }}">View Menu</a> |
+        <a href="{{ url_for('dashboard.index') }}">Dashboard</a>
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="card">
+        <h2>Add New Meal</h2>
+
+        <form action="{{ url_for('menu.add_menu') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <input type="text" name="name"
+                   placeholder="Meal name" required>
+
+            <input type="text" name="category"
+                   placeholder="Category" required>
+
+            <select name="pricing_type">
+                <option value="single">One Price</option>
+                <option value="sizes">Different Sizes</option>
+            </select>
+
+            <input type="number" name="price"
+                   placeholder="Price" min="0.01" step="0.01">
+
+            <input type="number" name="small_price"
+                   placeholder="Small price" min="0.01" step="0.01">
+
+            <input type="number" name="medium_price"
+                   placeholder="Medium price" min="0.01" step="0.01">
+
+            <input type="number" name="large_price"
+                   placeholder="Large price" min="0.01" step="0.01">
+
+            <button type="submit">Add Meal</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Current Menu</h2>
+
+        {% for item in items %}
+            <div class="item">
+
+                <h3>{{ item.name | title }}</h3>
+                <p>Category: {{ item.category }}</p>
+
+                <p>
+                    Status:
+                    {{ "Available" if item.available else "Unavailable" }}
+                </p>
+
+                <form action="{{ url_for('menu.update_menu') }}"
+                      method="POST">
+
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <input type="hidden" name="name"
+                           value="{{ item.name }}">
+
+                    {% if item.prices is mapping %}
+                        {% for size, price in item.prices.items() %}
+                            <input type="number"
+                                   name="price_{{ size }}"
+                                   value="{{ price }}"
+                                   min="0.01" step="0.01"
+                                   required>
+                        {% endfor %}
+                    {% else %}
+                        <input type="number" name="price"
+                               value="{{ item.prices }}"
+                               min="0.01" step="0.01"
+                               required>
+                    {% endif %}
+
+                    <button type="submit">Update Price</button>
+                </form>
+
+                <form action="{{ url_for('menu.change_menu_availability') }}"
+                      method="POST">
+
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <input type="hidden" name="name"
+                           value="{{ item.name }}">
+
+                    <button type="submit">
+                        {{ "Disable" if item.available else "Enable" }}
+                    </button>
+                </form>
+
+                <form action="{{ url_for('menu.delete_menu') }}"
+                      method="POST"
+                      onsubmit="return confirm('Delete this meal?');">
+
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <input type="hidden" name="name"
+                           value="{{ item.name }}">
+
+                    <button type="submit">Delete Meal</button>
+                </form>
+
+            </div>
+        {% else %}
+            <p>No menu items found.</p>
+        {% endfor %}
+    </section>
+
+</div>
+</body>
+</html>
