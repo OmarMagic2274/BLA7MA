@@ -13,3 +13,8 @@ instance/
 # Testing
 .coverage
 htmlcov/
+.neon
+node_modules/
+.env.local
+.env.*
+!.env.example
