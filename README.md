@@ -1,36 +1,39 @@
-
 # BLA7MA Restaurant Ordering System
 
-A web-based restaurant ordering and management system built with Python, Flask, and SQLite.
+A full-stack restaurant ordering and management web application built with Python, Flask, SQLAlchemy, and PostgreSQL.
 
 ## 1. Project Overview
 
-BLA7MA is a restaurant ordering web application that allows customers to browse food items, manage shopping carts, place orders, and view order confirmations.
+BLA7MA is a web-based restaurant ordering system that provides customers with an easy way to browse food items, manage shopping carts, place orders, and track their order history.
 
-The system also provides administrative features for managing menu items, prices, availability, and customer orders.
+The system also provides an administrative interface for managing menu items, prices, availability, and customer orders.
+
+The application uses authentication to protect customer and administrative functionality.
 
 ## 2. Main Features
 
 ### Customer Features
 - User registration and login.
 - Secure password hashing.
-- Browse restaurant menu.
-- View food images and prices.
-- Shopping cart management.
-- Add, update, and remove cart items.
-- Calculate subtotal, tax (10%), and total.
-- Guest checkout without registration.
-- Order confirmation.
-- Customer dashboard.
-- Personal order history.
+- Authentication-protected access.
+- Browse restaurant menu with food images.
+- Search and filter menu items.
+- View product prices and available sizes.
+- Add multiple products to the shopping cart.
+- Update item quantities.
+- Remove products from the cart.
+- Automatic subtotal, tax (10%), and total calculation.
+- Checkout and order confirmation.
+- Personal customer dashboard.
+- View personal order history.
 
 ### Administrator Features
-- Admin authentication and access control.
+- Admin authentication and role-based access.
 - Add new menu items.
 - Update menu item prices.
 - Delete menu items.
 - Change item availability.
-- View customer orders.
+- View and manage customer orders.
 - Update order statuses.
 
 ## 3. Technologies Used
@@ -38,16 +41,20 @@ The system also provides administrative features for managing menu items, prices
 | Technology | Purpose |
 |---|---|
 | Python 3.12 | Backend programming |
-| Flask | Web framework |
-| Flask-SQLAlchemy | Database management |
-| SQLite | Database |
-| Flask-Login | Authentication |
+| Flask | Web application framework |
+| Flask-SQLAlchemy | Database ORM |
+| PostgreSQL (Neon) | Production database |
+| SQLite | Local development and testing |
+| Flask-Login | User authentication |
 | Flask-WTF | CSRF protection |
-| HTML | Page structure |
-| CSS | Styling |
+| HTML5 | Page structure |
+| CSS3 | Interface styling |
 | JavaScript | Client-side interactions |
 | Git & GitHub | Version control |
-| GitHub Actions | Automated testing |
+| GitHub Actions | Continuous integration |
+| Gunicorn | Production WSGI server |
+| Nixpacks | Deployment build configuration |
+| EthioDeploy | Application hosting |
 
 ## 4. Project Structure
 
@@ -92,6 +99,10 @@ BLA7MA/
 │       └── test_menu_routes.py
 │
 ├── tests/
+│   ├── test_billing.py
+│   ├── test_menu.py
+│   ├── test_menu_service.py
+│   ├── test_order.py
 │   ├── test_cart.py
 │   └── test_checkout.py
 │
@@ -101,12 +112,11 @@ BLA7MA/
 ├── menu_service.py
 ├── order.py
 ├── billing.py
-├── restaurant_project.py
 ├── requirements.txt
 └── README.md
 ```
 
-## 5. Installation and Setup
+## 5. Installation and Local Setup
 
 ### Requirements
 - Python 3.12
@@ -123,10 +133,10 @@ cd BLA7MA
 ### Step 2: Create a Virtual Environment
 
 ```bash
-python -m venv .venv
+py -3.12 -m venv .venv
 ```
 
-### Step 3: Activate the Virtual Environment
+### Step 3: Activate the Environment
 
 Windows:
 
@@ -148,42 +158,75 @@ python -m pip install -r requirements.txt
 
 ### Step 5: Configure Environment Variables
 
-Set a secure SECRET_KEY before deploying the application.
+Create a `.env.local` file in the project root.
+
+Configure:
+
+```env
+SECRET_KEY=your-secure-secret-key
+DATABASE_URL=your-database-connection-string
+```
+
+Use a valid database connection string and never commit production credentials to GitHub.
 
 ### Step 6: Run the Application
 
+Run the Flask application using its application factory:
+
 ```bash
-python app.py
+flask --app "web_app:create_app" run
 ```
 
-Open your browser and visit:
+Open the following address:
 
 ```text
 http://127.0.0.1:5000
 ```
 
-## 6. Running Automated Tests
+## 6. Database Configuration
 
-Run the complete test suite:
+The application uses Flask-SQLAlchemy for database operations.
+
+- SQLite can be used for local development and automated tests.
+- Neon PostgreSQL is used for production deployment.
+- Database configuration is provided through environment variables.
+- SQLAlchemy manages database models and relationships.
+
+## 7. Automated Testing
+
+Run the complete automated test suite:
 
 ```bash
 python -m unittest discover -v
 ```
 
-The test suite covers:
+The tests cover:
+
 - Billing calculations.
-- Menu operations.
-- Order management.
-- Shopping cart functionality.
-- Checkout operations.
-- User authentication.
-- Menu administration routes.
+- Menu validation and operations.
+- Menu management services.
+- Order calculations.
+- Shopping cart operations.
+- Adding multiple products.
+- Quantity updates and item removal.
+- Checkout and order confirmation.
+- User registration and authentication.
+- Authentication protection.
+- Administrative menu routes.
 
-The project previously passed 59 automated tests locally.
+### Latest Verified Test Results
 
-## 7. Continuous Integration
+```text
+Ran 59 tests
 
-GitHub Actions is configured to automatically install dependencies and execute the Python test suite when supported pushes and pull requests occur.
+OK
+```
+
+All 59 tests passed in the latest verified test execution.
+
+## 8. Continuous Integration (CI)
+
+GitHub Actions is configured to automatically install project dependencies and execute the Python test suite.
 
 Workflow location:
 
@@ -191,36 +234,68 @@ Workflow location:
 .github/workflows/python-tests.yml
 ```
 
-## 8. Documentation
+The workflow runs on pushes to branches and pull requests targeting the main branch.
 
-Additional project documentation is available in the `docs/` directory.
+GitHub Actions provides automated verification of the project's test suite.
 
-- SRS: Software Requirements Specification.
-- Project Backlog: Agile task tracking.
-- Scrum Meeting Notes: Team meeting records.
-- Class Diagram: Main application models.
-- Sequence Diagram: Customer ordering workflow.
-- Use Case Diagram: System actors and interactions.
-- System Architecture: Application architecture.
+## 9. Production Deployment
 
-## 9. Live Application
+BLA7MA is deployed using EthioDeploy.
 
-**Live Deployment URL:** Pending deployment.
+### Production Configuration
 
-The live application URL will be added here after successful deployment and verification.
+- Hosting: EthioDeploy.
+- Application framework: Flask.
+- Production server: Gunicorn.
+- Build system: Nixpacks.
+- Production database: Neon PostgreSQL.
+- Configuration: Environment variables.
 
-## 10. Team Members
+### Production Start Command
 
-- Omar: Billing, authentication, application integration, testing, and CI/CD.
-- Ibrahim: Menu management and menu functionality.
-- Fares: Order management and shopping cart/checkout contributions.
+```bash
+gunicorn --bind 0.0.0.0:$PORT "web_app:create_app()"
+```
 
-## 11. Future Improvements
+### Live Application
+
+**Main Website:**
+
+https://bla7ma.ethiodeploy.app/
+
+**Restaurant Menu:**
+
+https://bla7ma.ethiodeploy.app/menu
+
+The deployed application was manually tested, including authentication, menu browsing, shopping cart operations, checkout, customer dashboard, and administrative functionality.
+
+## 10. Engineering Documentation
+
+Additional engineering documentation is available in the `docs/` directory.
+
+| Document | Description |
+|---|---|
+| SRS | Software Requirements Specification |
+| Project Backlog | Agile project tasks and tracking |
+| Scrum Meeting Notes | Team meeting documentation |
+| Class Diagram | Application classes and relationships |
+| Sequence Diagram | Ordering workflow |
+| Use Case Diagram | Actors and system interactions |
+| System Architecture | Application architecture |
+
+## 11. Team Members
+
+- **Omar:** Billing, authentication, application integration, testing, and CI/CD.
+- **Ibrahim:** Menu management and menu functionality.
+- **Fares:** Order management and shopping cart/checkout contributions.
+
+## 12. Future Improvements
 
 - Online payment gateway integration.
 - Delivery tracking.
-- Improved reporting and analytics.
-- Additional automated integration tests.
+- Advanced reporting and analytics.
+- Additional integration and security tests.
+- Improved customer experience.
 
 ---
 
