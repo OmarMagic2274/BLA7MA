@@ -1,6 +1,7 @@
 
 
 
+
 from flask import (
     Blueprint,
     render_template,
@@ -53,7 +54,6 @@ def view_cart():
 
     return render_template(
         "cart.html",
-        menu={},
         cart=cart,
         totals=totals
     )
@@ -67,10 +67,15 @@ def view_cart():
 @login_required
 def add_to_cart():
 
-    name = request.form.get("item", "").strip().lower()
+    name = request.form.get(
+        "item", ""
+    ).strip().lower()
+
     size = request.form.get("size") or None
 
-    product = MenuItem.query.filter_by(name=name).first()
+    product = MenuItem.query.filter_by(
+        name=name
+    ).first()
 
     if product is None:
         flash("Item not found.", "error")
@@ -91,6 +96,7 @@ def add_to_cart():
         price = prices[size]
 
     else:
+
         size = None
         price = prices
 
@@ -101,28 +107,43 @@ def add_to_cart():
     session["cart"] = cart
     session.modified = True
 
-    flash("Item added successfully!", "success")
+    flash(
+        f"{product.name} added to your cart!",
+        "success"
+    )
 
-    return redirect(url_for("cart.view_cart"))
+    # Return to menu to continue shopping
+    return redirect(url_for("menu.index"))
 
 
 # =========================
-# UPDATE CART QUANTITY
+# UPDATE QUANTITY
 # =========================
 
 @cart_bp.route("/cart/update", methods=["POST"])
 @login_required
 def update_cart():
 
-    name = request.form.get("item", "").strip().lower()
+    name = request.form.get(
+        "item", ""
+    ).strip().lower()
+
     size = request.form.get("size") or None
 
     try:
-        quantity = int(request.form.get("quantity", 1))
+
+        quantity = int(
+            request.form.get("quantity", 1)
+        )
 
         cart = session.get("cart", [])
 
-        update_quantity(cart, name, size, quantity)
+        update_quantity(
+            cart,
+            name,
+            size,
+            quantity
+        )
 
         session["cart"] = cart
         session.modified = True
@@ -143,13 +164,21 @@ def update_cart():
 @login_required
 def remove_from_cart():
 
-    name = request.form.get("item", "").strip().lower()
+    name = request.form.get(
+        "item", ""
+    ).strip().lower()
+
     size = request.form.get("size") or None
 
     cart = session.get("cart", [])
 
     try:
-        remove_item(cart, name, size)
+
+        remove_item(
+            cart,
+            name,
+            size
+        )
 
         session["cart"] = cart
         session.modified = True
@@ -163,7 +192,7 @@ def remove_from_cart():
 
 
 # =========================
-# CHECKOUT
+# CHECKOUT - ONE COMPLETE ORDER
 # =========================
 
 @cart_bp.route("/checkout", methods=["POST"])
@@ -179,6 +208,8 @@ def checkout():
     totals = calculate_totals(cart)
 
     try:
+
+        # Create one order for all cart items
         order = Order(
             user_id=current_user.id,
             subtotal=totals["subtotal"],
@@ -190,7 +221,9 @@ def checkout():
         db.session.add(order)
         db.session.flush()
 
+        # Add every cart item to the same order
         for item in cart:
+
             order_item = OrderItem(
                 order_id=order.id,
                 item_name=item["item"],
@@ -206,25 +239,39 @@ def checkout():
         session["last_order_id"] = order.id
 
         session["last_order"] = {
-            "items": [item.copy() for item in cart],
+            "items": [
+                item.copy() for item in cart
+            ],
             "subtotal": totals["subtotal"],
             "tax": totals["tax"],
             "total": totals["total"]
         }
 
+        # Empty cart after successful checkout
         session["cart"] = []
         session.modified = True
 
-        flash("Order placed successfully!", "success")
+        flash(
+            "Your complete order was placed successfully!",
+            "success"
+        )
 
-        return redirect(url_for("cart.order_confirmation"))
+        return redirect(
+            url_for("cart.order_confirmation")
+        )
 
     except Exception:
+
         db.session.rollback()
 
-        flash("Could not complete your order.", "error")
+        flash(
+            "Could not complete your order.",
+            "error"
+        )
 
-        return redirect(url_for("cart.view_cart"))
+        return redirect(
+            url_for("cart.view_cart")
+        )
 
 
 # =========================
@@ -244,8 +291,12 @@ def order_confirmation():
     order = db.session.get(Order, order_id)
 
     if order is None or order.user_id != current_user.id:
+
         flash("Order not found.", "error")
-        return redirect(url_for("cart.view_cart"))
+
+        return redirect(
+            url_for("cart.view_cart")
+        )
 
     return render_template(
         "confirmation.html",
