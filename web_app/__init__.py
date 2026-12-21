@@ -1,4 +1,3 @@
-
 import os
 from pathlib import Path
 
@@ -8,8 +7,10 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
 from flask_wtf.csrf import CSRFProtect
 
-# Load environment variables from project root
+# Project directory
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Load local environment variables
 load_dotenv(BASE_DIR / ".env.local")
 
 db = SQLAlchemy()
@@ -33,21 +34,21 @@ def create_app(test_config=None):
             "postgres://", "postgresql://", 1
         )
 
-    app.config.update(
-        SECRET_KEY=os.environ.get(
+    app.config.update({
+        "SECRET_KEY": os.environ.get(
             "SECRET_KEY", "local-development-key"
         ),
-        SQLALCHEMY_DATABASE_URI=database_url,
-        SQLALCHEMY_TRACK_MODIFICATIONS=False
-    )
+        "SQLALCHEMY_DATABASE_URI": database_url,
+        "SQLALCHEMY_TRACK_MODIFICATIONS": False
+    })
 
     if test_config:
         app.config.update(test_config)
 
     db.init_app(app)
     csrf.init_app(app)
-
     login_manager.init_app(app)
+
     login_manager.login_view = "auth.login"
     login_manager.login_message = "Please log in to access this page."
 
