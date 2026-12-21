@@ -1,4 +1,5 @@
 
+
 from flask import (
     Blueprint,
     render_template,
@@ -25,13 +26,20 @@ from cart import (
 cart_bp = Blueprint("cart", __name__)
 
 
-# HOME
+# =========================
+# HOME - LANDING PAGE
+# =========================
+
 @cart_bp.route("/")
 def home():
-    return redirect(url_for("menu.index"))
+
+    return render_template("landing.html")
 
 
+# =========================
 # VIEW CART
+# =========================
+
 @cart_bp.route("/cart")
 def view_cart():
 
@@ -46,7 +54,10 @@ def view_cart():
     )
 
 
-# ADD ITEM
+# =========================
+# ADD ITEM TO CART
+# =========================
+
 @cart_bp.route("/cart/add", methods=["POST"])
 def add_to_cart():
 
@@ -89,11 +100,14 @@ def add_to_cart():
     return redirect(url_for("cart.view_cart"))
 
 
-# UPDATE QUANTITY
+# =========================
+# UPDATE CART QUANTITY
+# =========================
+
 @cart_bp.route("/cart/update", methods=["POST"])
 def update_cart():
 
-    name = request.form.get("item")
+    name = request.form.get("item", "").strip().lower()
     size = request.form.get("size") or None
 
     try:
@@ -115,11 +129,14 @@ def update_cart():
     return redirect(url_for("cart.view_cart"))
 
 
-# REMOVE ITEM
+# =========================
+# REMOVE ITEM FROM CART
+# =========================
+
 @cart_bp.route("/cart/remove", methods=["POST"])
 def remove_from_cart():
 
-    name = request.form.get("item")
+    name = request.form.get("item", "").strip().lower()
     size = request.form.get("size") or None
 
     cart = session.get("cart", [])
@@ -139,7 +156,10 @@ def remove_from_cart():
     return redirect(url_for("cart.view_cart"))
 
 
+# =========================
 # CHECKOUT
+# =========================
+
 @cart_bp.route("/checkout", methods=["POST"])
 def checkout():
 
@@ -203,7 +223,10 @@ def checkout():
         return redirect(url_for("cart.view_cart"))
 
 
+# =========================
 # ORDER CONFIRMATION
+# =========================
+
 @cart_bp.route("/order-confirmation")
 def order_confirmation():
 
