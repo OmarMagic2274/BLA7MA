@@ -1,5 +1,6 @@
 
 
+
 from flask import (
     Blueprint,
     render_template,
@@ -10,7 +11,7 @@ from flask import (
     flash
 )
 
-from flask_login import current_user
+from flask_login import current_user, login_required
 
 from web_app import db
 from web_app.models import MenuItem, Order, OrderItem
@@ -27,13 +28,16 @@ cart_bp = Blueprint("cart", __name__)
 
 
 # =========================
-# HOME - LANDING PAGE
+# HOME - LOGIN FIRST
 # =========================
 
 @cart_bp.route("/")
 def home():
 
-    return render_template("landing.html")
+    if current_user.is_authenticated:
+        return redirect(url_for("dashboard.index"))
+
+    return redirect(url_for("auth.login"))
 
 
 # =========================
@@ -41,6 +45,7 @@ def home():
 # =========================
 
 @cart_bp.route("/cart")
+@login_required
 def view_cart():
 
     cart = session.get("cart", [])
@@ -59,6 +64,7 @@ def view_cart():
 # =========================
 
 @cart_bp.route("/cart/add", methods=["POST"])
+@login_required
 def add_to_cart():
 
     name = request.form.get("item", "").strip().lower()
@@ -105,13 +111,13 @@ def add_to_cart():
 # =========================
 
 @cart_bp.route("/cart/update", methods=["POST"])
+@login_required
 def update_cart():
 
     name = request.form.get("item", "").strip().lower()
     size = request.form.get("size") or None
 
     try:
-
         quantity = int(request.form.get("quantity", 1))
 
         cart = session.get("cart", [])
@@ -130,10 +136,11 @@ def update_cart():
 
 
 # =========================
-# REMOVE ITEM FROM CART
+# REMOVE ITEM
 # =========================
 
 @cart_bp.route("/cart/remove", methods=["POST"])
+@login_required
 def remove_from_cart():
 
     name = request.form.get("item", "").strip().lower()
@@ -142,7 +149,6 @@ def remove_from_cart():
     cart = session.get("cart", [])
 
     try:
-
         remove_item(cart, name, size)
 
         session["cart"] = cart
@@ -161,6 +167,7 @@ def remove_from_cart():
 # =========================
 
 @cart_bp.route("/checkout", methods=["POST"])
+@login_required
 def checkout():
 
     cart = session.get("cart", [])
@@ -172,9 +179,8 @@ def checkout():
     totals = calculate_totals(cart)
 
     try:
-
         order = Order(
-            user_id=current_user.id if current_user.is_authenticated else None,
+            user_id=current_user.id,
             subtotal=totals["subtotal"],
             tax=totals["tax"],
             total=totals["total"],
@@ -185,7 +191,6 @@ def checkout():
         db.session.flush()
 
         for item in cart:
-
             order_item = OrderItem(
                 order_id=order.id,
                 item_name=item["item"],
@@ -215,7 +220,6 @@ def checkout():
         return redirect(url_for("cart.order_confirmation"))
 
     except Exception:
-
         db.session.rollback()
 
         flash("Could not complete your order.", "error")
@@ -228,6 +232,7 @@ def checkout():
 # =========================
 
 @cart_bp.route("/order-confirmation")
+@login_required
 def order_confirmation():
 
     order_id = session.get("last_order_id")
@@ -238,7 +243,7 @@ def order_confirmation():
 
     order = db.session.get(Order, order_id)
 
-    if order is None:
+    if order is None or order.user_id != current_user.id:
         flash("Order not found.", "error")
         return redirect(url_for("cart.view_cart"))
 
