@@ -1,3 +1,5 @@
+
+import math
 from menu import MENU
 
 CATEGORIES = {
@@ -25,8 +27,12 @@ def validate_prices(prices):
         raise ValueError("Prices are required")
 
     for price in values:
+
         if isinstance(price, bool) or not isinstance(price, (int, float)):
             raise ValueError("Prices must be numbers")
+
+        if not math.isfinite(price):
+            raise ValueError("Prices must be finite numbers")
 
         if price <= 0:
             raise ValueError("Prices must be positive")
@@ -56,16 +62,16 @@ def find_item(items, name):
 
 
 def add_menu_item(items, name, category, prices):
-    name = name.strip().lower()
-
-    if not name:
+    if not isinstance(name, str) or not name.strip():
         raise ValueError("Item name is required")
+
+    if not isinstance(category, str) or not category.strip():
+        raise ValueError("Category is required")
+
+    name = name.strip().lower()
 
     if find_item(items, name):
         raise ValueError("Item already exists")
-
-    if not category.strip():
-        raise ValueError("Category is required")
 
     validate_prices(prices)
 
