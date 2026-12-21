@@ -163,8 +163,8 @@ Create a `.env.local` file in the project root.
 Configure:
 
 ```env
-SECRET_KEY=your-secure-secret-key
-DATABASE_URL=your-database-connection-string
+SECRET_KEY=local-development-key
+DATABASE_URL=sqlite:///bla7ma.db
 ```
 
 Use a valid database connection string and never commit production credentials to GitHub.
