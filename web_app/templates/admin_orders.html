@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLA7MA | Manage Orders</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .orders-container {
+            width: 95%;
+            max-width: 1100px;
+            margin: 40px auto;
+        }
+
+        .order-card {
+            background: #202020;
+            border: 1px solid #444;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        h1, h2 {
+            color: #d4a853;
+        }
+
+        .order-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #444;
+        }
+
+        .status-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        select, button {
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #d4a853;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .empty {
+            color: #aaa;
+            padding: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a href="{{ url_for('dashboard.index') }}" class="logo">
+        BLA<span>7</span>MA
+    </a>
+
+    <div class="nav-links">
+        <a href="{{ url_for('menu.index') }}">Menu</a>
+        <a href="{{ url_for('dashboard.index') }}">Dashboard</a>
+    </div>
+</nav>
+
+<main class="orders-container">
+
+    <h1>Order Management</h1>
+    <p>View and manage customer orders.</p>
+
+    {% for order in orders %}
+
+    <section class="order-card">
+
+        <h2>Order #{{ order.id }}</h2>
+
+        <p>
+            Customer:
+            {{ order.user.username if order.user else "Guest" }}
+        </p>
+
+        <p>
+            Date: {{ order.created_at }}
+        </p>
+
+        <p>
+            Status: <strong>{{ order.status }}</strong>
+        </p>
+
+        <hr>
+
+        <h3>Order Items</h3>
+
+        {% for item in order.items %}
+        <div class="order-item">
+            {{ item.item_name.title() }}
+            ({{ item.size or "Regular" }})
+            x {{ item.quantity }}
+
+            — {{ "%.2f"|format(item.unit_price * item.quantity) }} EGP
+        </div>
+        {% endfor %}
+
+        <p>Subtotal: {{ "%.2f"|format(order.subtotal) }} EGP</p>
+        <p>Tax: {{ "%.2f"|format(order.tax) }} EGP</p>
+
+        <h3>Total: {{ "%.2f"|format(order.total) }} EGP</h3>
+
+        <form class="status-form"
+              action="{{ url_for('orders.update_order_status') }}"
+              method="POST">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <input type="hidden"
+                   name="order_id"
+                   value="{{ order.id }}">
+
+            <select name="status">
+                {% for status in [
+                    "Confirmed",
+                    "Preparing",
+                    "Ready",
+                    "Delivered",
+                    "Cancelled"
+                ] %}
+                <option value="{{ status }}"
+                    {% if order.status == status %}selected{% endif %}>
+                    {{ status }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Update Status</button>
+
+        </form>
+
+    </section>
+
+    {% else %}
+
+    <section class="order-card empty">
+        <h2>No Orders Found</h2>
+        <p>There are currently no customer orders.</p>
+    </section>
+
+    {% endfor %}
+
+</main>
+
+</body>
+</html>

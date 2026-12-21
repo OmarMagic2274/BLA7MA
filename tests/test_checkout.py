@@ -1,9 +1,8 @@
 
-
 import unittest
 
 from web_app import create_app, db
-from web_app.models import Order, OrderItem
+from web_app.models import User, Order, OrderItem
 
 
 class TestCheckout(unittest.TestCase):
@@ -22,6 +21,25 @@ class TestCheckout(unittest.TestCase):
         db.create_all()
 
         self.client = self.app.test_client()
+
+        self.user = User(
+            username="testuser",
+            email="test@test.com",
+            role="customer"
+        )
+        self.user.set_password("Test123456")
+
+        db.session.add(self.user)
+        db.session.commit()
+
+        self.client.post(
+            "/login",
+            data={
+                "email": "test@test.com",
+                "password": "Test123456"
+            },
+            follow_redirects=True
+        )
 
     def tearDown(self):
         db.session.remove()
@@ -44,7 +62,7 @@ class TestCheckout(unittest.TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b"Order Confirmed", response.data)
+        self.assertIn(b"Order Confirmed!", response.data)
 
         with self.client.session_transaction() as session:
             order_id = session["last_order_id"]
@@ -56,6 +74,7 @@ class TestCheckout(unittest.TestCase):
         self.assertEqual(order.subtotal, 30)
         self.assertEqual(order.tax, 3)
         self.assertEqual(order.total, 33)
+        self.assertEqual(order.user_id, self.user.id)
 
         self.assertEqual(len(order.items), 1)
         self.assertEqual(order.items[0].item_name, "pasta")
@@ -75,6 +94,7 @@ class TestCheckout(unittest.TestCase):
     def test_order_confirmation(self):
 
         order = Order(
+            user_id=self.user.id,
             subtotal=30,
             tax=3,
             total=33,
@@ -103,7 +123,7 @@ class TestCheckout(unittest.TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b"Order Confirmed", response.data)
+        self.assertIn(b"Order Confirmed!", response.data)
         self.assertIn(b"33.00 EGP", response.data)
 
     def test_confirmation_without_order(self):
@@ -114,7 +134,7 @@ class TestCheckout(unittest.TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b"Your cart is empty", response.data)
+        self.assertIn(b"No recent order found.", response.data)
 
 
 if __name__ == "__main__":
