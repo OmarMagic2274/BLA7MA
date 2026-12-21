@@ -1,48 +1,58 @@
+
 # BLA7MA - Use Case Diagram
 
 ## 1. Overview
 
-The Use Case Diagram describes how customers, guest users, and administrators interact with the BLA7MA Restaurant Ordering System.
+The Use Case Diagram describes how visitors, registered customers, and administrators interact with the BLA7MA Restaurant Ordering System.
+
+It represents the main functionalities implemented in the Flask application, including authentication, menu browsing, shopping cart management, checkout, and administrative operations.
 
 ## 2. Use Case Diagram
 
 ```mermaid
 flowchart LR
+    Visitor([Visitor])
     Customer([Registered Customer])
-    Guest([Guest Customer])
     Admin([Administrator])
 
     subgraph System["BLA7MA Restaurant Ordering System"]
         Register([Create Account])
         Login([Login])
         Logout([Logout])
+
         Browse([Browse Menu])
-        Cart([Manage Shopping Cart])
+        Cart([View Shopping Cart])
+        Add([Add Items to Cart])
+        Update([Update Item Quantity])
+        Remove([Remove Cart Items])
+
         Checkout([Checkout])
+        Calculate([Calculate Subtotal, Tax and Total])
         Confirmation([View Order Confirmation])
+
         Dashboard([View Dashboard])
         History([View Order History])
 
         ManageMenu([Manage Menu Items])
         AddItem([Add Menu Item])
-        UpdatePrice([Update Prices])
-        Availability([Change Availability])
+        UpdatePrice([Update Menu Prices])
+        Availability([Change Item Availability])
         DeleteItem([Delete Menu Item])
 
-        ViewOrders([View All Orders])
+        ViewOrders([View Customer Orders])
         UpdateStatus([Update Order Status])
     end
 
-    Guest --> Register
-    Guest --> Browse
-    Guest --> Cart
-    Guest --> Checkout
-    Guest --> Confirmation
+    Visitor --> Register
+    Visitor --> Login
 
     Customer --> Login
     Customer --> Logout
     Customer --> Browse
     Customer --> Cart
+    Customer --> Add
+    Customer --> Update
+    Customer --> Remove
     Customer --> Checkout
     Customer --> Confirmation
     Customer --> Dashboard
@@ -58,43 +68,50 @@ flowchart LR
     ManageMenu --> UpdatePrice
     ManageMenu --> Availability
     ManageMenu --> DeleteItem
+
+    Checkout --> Calculate
 ```
 
-## 3. Customer Use Cases
+## 3. Visitor Use Cases
 
-- Create a new account.
+- Create a new customer account.
+- Log in to an existing account.
+
+## 4. Registered Customer Use Cases
+
 - Log in and log out.
-- Browse available menu items.
-- Add items to the shopping cart.
+- Browse restaurant menu items.
+- View food names, prices, categories, and images.
+- Add multiple items to the shopping cart.
 - Update item quantities.
 - Remove items from the cart.
+- View cart subtotal, tax, and total.
 - Complete checkout.
 - View order confirmation.
 - Access the customer dashboard.
 - View personal order history.
 
-## 4. Guest Customer Use Cases
-
-- Browse the restaurant menu.
-- Add items to the shopping cart.
-- Update and remove cart items.
-- Complete checkout without creating an account.
-- View order confirmation.
-
 ## 5. Administrator Use Cases
 
 - Log in as an administrator.
 - Add new menu items.
-- Update menu prices.
+- Update menu item prices.
 - Change item availability.
 - Delete menu items.
-- View all customer orders.
-- Update order status.
+- View customer orders.
+- Update order statuses.
 
 ## 6. Access Control
 
-- Customers can access customer features.
-- Guests can place orders without authentication.
-- Only authenticated administrators can access administrative functions.
-- Customers cannot access administrator-only pages.
-```
+- Authentication is handled using Flask-Login.
+- Protected customer operations require authentication.
+- Shopping cart and checkout routes require an authenticated user.
+- Administrative operations require administrator authorization.
+- Customers cannot access administrator-only operations.
+- CSRF protection is enabled for form submissions.
+
+## 7. Summary
+
+The Use Case Diagram represents the main interactions between system users and the implemented application functionalities.
+
+The system separates customer operations from administrative operations and protects restricted functionality through authentication and authorization.

@@ -1,10 +1,13 @@
+
 # BLA7MA - Class Diagram
 
 ## 1. Overview
 
-The Class Diagram represents the main database models of the BLA7MA Restaurant Ordering System and their relationships.
+The Class Diagram represents the main database models used by the BLA7MA Restaurant Ordering System.
 
-The system contains four main classes:
+The application uses Flask-SQLAlchemy to define and manage its database entities.
+
+The four main models are:
 
 - User
 - MenuItem
@@ -22,9 +25,10 @@ classDiagram
         +string email
         +string password_hash
         +string role
+        +orders
+        +is_admin
         +set_password(password)
         +check_password(password)
-        +is_admin
     }
 
     class MenuItem {
@@ -45,6 +49,8 @@ classDiagram
         +float total
         +string status
         +datetime created_at
+        +user
+        +items
     }
 
     class OrderItem {
@@ -54,6 +60,7 @@ classDiagram
         +string size
         +float unit_price
         +int quantity
+        +order
     }
 
     User "0..1" --> "0..*" Order : places
@@ -62,42 +69,87 @@ classDiagram
 
 ## 3. Class Responsibilities
 
-### User
-- Stores customer and administrator information.
-- Handles password hashing and verification.
-- Uses roles to distinguish administrators from customers.
-- Can be associated with multiple orders.
+### 3.1 User
 
-### MenuItem
-- Stores restaurant food items.
-- Stores item names and categories.
-- Supports fixed prices and size-based prices.
-- Tracks product availability and image paths.
+The User model stores customer and administrator account information.
 
-### Order
-- Stores customer order information.
-- Stores subtotal, tax, and total.
-- Tracks order status.
-- Can belong to a registered user or a guest.
+Responsibilities:
 
-### OrderItem
-- Represents an individual item inside an order.
-- Stores item name, selected size, unit price, and quantity.
-- Belongs to one order.
+- Store usernames and email addresses.
+- Store hashed passwords.
+- Verify user passwords.
+- Identify administrator accounts through the role property.
+- Maintain relationships with customer orders.
+
+### 3.2 MenuItem
+
+The MenuItem model stores restaurant menu information.
+
+Responsibilities:
+
+- Store item names and categories.
+- Support fixed-price menu items.
+- Support size-based pricing.
+- Track item availability.
+- Store image paths.
+- Record item creation dates.
+
+### 3.3 Order
+
+The Order model stores order information.
+
+Responsibilities:
+
+- Store customer order information.
+- Associate orders with registered users when applicable.
+- Store subtotal, tax, and total.
+- Maintain order status.
+- Record order creation dates.
+- Maintain relationships with order items.
+
+### 3.4 OrderItem
+
+The OrderItem model represents individual items belonging to an order.
+
+Responsibilities:
+
+- Store purchased item names.
+- Store selected item sizes.
+- Store unit prices.
+- Store item quantities.
+- Associate each item with its parent order.
 
 ## 4. Relationships
 
-1. A User can place zero or multiple Orders.
-2. An Order can belong to zero or one User because guest checkout is supported.
-3. An Order contains zero or multiple OrderItems according to the database relationship.
-4. Each OrderItem belongs to exactly one Order.
-5. MenuItem represents the restaurant menu catalog. OrderItem stores a snapshot of the purchased item details.
+### User and Order
 
-## 5. Security and Data Management
+- A User can have zero or multiple Orders.
+- An Order can belong to zero or one User.
+- The user_id foreign key is nullable to support the database structure for guest orders.
 
-- Passwords are stored as hashed values, not plain text.
-- Username and email must be unique.
-- Database relationships use foreign keys.
-- Deleting an Order also deletes its associated OrderItems.
-- User roles support access control.
-```
+### Order and OrderItem
+
+- An Order can contain zero or multiple OrderItems.
+- Each OrderItem belongs to exactly one Order.
+- Deleting an Order also deletes its associated OrderItems through cascade configuration.
+
+### MenuItem and OrderItem
+
+- MenuItem represents the current restaurant menu catalog.
+- OrderItem stores a snapshot of purchased item information.
+- There is no direct foreign key relationship between MenuItem and OrderItem in the current implementation.
+
+## 5. Database Constraints and Security
+
+- Usernames are unique.
+- Email addresses are unique.
+- Passwords are stored as hashes.
+- OrderItem records require a valid Order.
+- User roles distinguish customers from administrators.
+- SQLAlchemy manages database relationships and persistence.
+
+## 6. Summary
+
+The Class Diagram represents the implemented database models and their relationships.
+
+It demonstrates how user accounts, menu items, orders, and individual order items are organized within the application.

@@ -1,25 +1,28 @@
+
 # BLA7MA - System Architecture Diagram
 
 ## 1. Overview
 
-BLA7MA is a web-based restaurant ordering system developed using Python and Flask.
+BLA7MA is a web-based restaurant ordering and management system developed using Python and Flask.
 
-The application follows a modular architecture consisting of a presentation layer, application layer, session management, and database layer.
+The application follows a modular architecture that separates the presentation layer, application logic, session management, security, and database operations.
 
 ## 2. System Architecture Diagram
 
 ```mermaid
 flowchart TB
-    Customer[Customer / Guest]
+    Customer[Registered Customer]
     Admin[Administrator]
 
     subgraph Presentation["Presentation Layer"]
         HTML[HTML Templates]
-        CSS[CSS Files]
-        JS[JavaScript Files]
+        CSS[CSS Stylesheets]
+        JS[JavaScript]
     end
 
     subgraph Application["Flask Application Layer"]
+        App[Flask Application Factory]
+
         Auth[Authentication Blueprint]
         Dashboard[Dashboard Blueprint]
         Menu[Menu Management Blueprint]
@@ -27,67 +30,141 @@ flowchart TB
         Orders[Order Management Blueprint]
     end
 
-    subgraph Session["Session Management"]
-        UserSession[Flask Login Session]
-        CartSession[Shopping Cart Session]
+    subgraph Security["Security Layer"]
+        Login[Flask-Login]
+        CSRF[CSRF Protection]
+        Hash[Password Hashing]
     end
 
-    subgraph Database["Database Layer - SQLite"]
+    subgraph Sessions["Session Management"]
+        UserSession[Authenticated User Session]
+        CartSession[Shopping Cart Session]
+        OrderSession[Recent Order Information]
+    end
+
+    subgraph DataAccess["Data Access Layer"]
+        ORM[Flask-SQLAlchemy ORM]
+    end
+
+    subgraph Database["Configured Database"]
         UserDB[(User)]
         MenuDB[(MenuItem)]
         OrderDB[(Order)]
-        OrderItemDB[(OrderItem)]
+        ItemDB[(OrderItem)]
     end
 
     Customer --> HTML
     Admin --> HTML
 
-    HTML --> Auth
-    HTML --> Dashboard
-    HTML --> Menu
-    HTML --> Cart
-    HTML --> Orders
-
+    HTML --> App
     CSS --> HTML
     JS --> HTML
 
-    Auth --> UserSession
-    Dashboard --> UserDB
-    Menu --> MenuDB
-    Cart --> CartSession
-    Cart --> MenuDB
-    Cart --> OrderDB
-    Cart --> OrderItemDB
-    Orders --> OrderDB
+    App --> Auth
+    App --> Dashboard
+    App --> Menu
+    App --> Cart
+    App --> Orders
 
-    Auth --> UserDB
+    Auth --> Login
+    Auth --> Hash
+    Auth --> UserSession
+    Auth --> CSRF
+
+    Dashboard --> Login
+    Dashboard --> ORM
+
+    Menu --> ORM
+    Cart --> Login
+    Cart --> CartSession
+    Cart --> OrderSession
+    Cart --> ORM
+
+    Orders --> Login
+    Orders --> ORM
+
+    CSRF --> App
+
+    ORM --> UserDB
+    ORM --> MenuDB
+    ORM --> OrderDB
+    ORM --> ItemDB
+
     UserDB --> OrderDB
-    OrderDB --> OrderItemDB
+    OrderDB --> ItemDB
 ```
 
 ## 3. Architecture Layers
 
-### A. Presentation Layer
-- HTML templates display application pages.
-- CSS provides visual styling.
-- JavaScript handles client-side interactions.
+### 3.1 Presentation Layer
 
-### B. Application Layer
-- Authentication Blueprint handles registration, login, and logout.
-- Dashboard Blueprint displays customer account information and order history.
-- Menu Blueprint handles menu display and administrative menu operations.
-- Cart Blueprint handles shopping cart operations, checkout, and confirmation.
-- Orders Blueprint handles administrative order management.
+The presentation layer provides the user interface.
 
-### C. Session Management
+Components:
+
+- HTML templates for application pages.
+- CSS stylesheets for visual design.
+- JavaScript for client-side interactions.
+
+### 3.2 Flask Application Layer
+
+The Flask application uses an application factory and separate Blueprints.
+
+Main components:
+
+- Authentication Blueprint: Handles registration, login, and logout.
+- Dashboard Blueprint: Provides customer dashboard functionality.
+- Menu Blueprint: Handles menu display and menu administration.
+- Cart Blueprint: Handles cart operations, checkout, and order confirmation.
+- Orders Blueprint: Handles order-related application operations.
+
+### 3.3 Security Layer
+
+The security layer protects application resources.
+
+Components:
+
 - Flask-Login manages authenticated user sessions.
-- Flask Session stores shopping cart data and recent order information.
-- Guest customers can use the shopping cart and checkout without registration.
+- Password hashing protects stored account passwords.
+- CSRFProtect protects application form submissions.
+- Login-required routes restrict access to authenticated users.
+- Administrator authorization restricts administrative operations.
 
-### D. Database Layer
-SQLite stores persistent application data through Flask-SQLAlchemy.
+### 3.4 Session Management
 
-The database contains:
+Flask sessions maintain temporary application information.
+
+The application uses sessions to store:
+
+- Shopping cart items.
+- Recent order ID.
+- Recent order information.
+
+Flask-Login separately manages authenticated user sessions.
+
+### 3.5 Data Access Layer
+
+Flask-SQLAlchemy provides the ORM functionality.
+
+Responsibilities:
+
+- Define database models.
+- Execute database queries.
+- Insert and update records.
+- Manage database transactions.
+- Maintain model relationships.
+
+### 3.6 Database Layer
+
+The application database is configured using the DATABASE_URL environment variable.
+
+Supported configurations include:
+
+- SQLite for local development.
+- PostgreSQL for production deployment.
+
+Main database entities:
+
 - User
 - MenuItem
 - Order
@@ -97,22 +174,32 @@ The database contains:
 
 | Technology | Purpose |
 |---|---|
-| Python | Main programming language |
+| Python 3.12 | Backend programming |
 | Flask | Web application framework |
-| Flask-Login | User authentication |
-| Flask-SQLAlchemy | Database integration |
-| SQLite | Database storage |
+| Flask-Login | Authentication |
+| Flask-SQLAlchemy | ORM and database integration |
+| SQLite | Local database |
+| PostgreSQL | Production database configuration |
+| Flask-WTF / CSRFProtect | Form security |
 | HTML | Page structure |
-| CSS | User interface styling |
+| CSS | Interface styling |
 | JavaScript | Client-side interactions |
-| Git and GitHub | Version control and collaboration |
+| Git and GitHub | Version control |
+| GitHub Actions | Automated testing |
 
-## 5. Data Flow
+## 5. Application Data Flow
 
-1. Users access the application through the web interface.
-2. Flask receives requests and routes them to the appropriate blueprint.
-3. Application modules process user requests.
-4. Session management stores temporary cart and login information.
-5. SQLAlchemy communicates with SQLite for persistent data.
-6. Flask returns the appropriate HTML response to the user.
-```
+1. A customer or administrator accesses the application through a browser.
+2. The Flask application receives the HTTP request.
+3. The appropriate Blueprint handles the request.
+4. Authentication and authorization are checked when required.
+5. Application logic processes the requested operation.
+6. Flask sessions maintain temporary application information.
+7. SQLAlchemy communicates with the configured database.
+8. The application returns an HTML response to the browser.
+
+## 6. Summary
+
+The architecture separates user interface responsibilities, application logic, security, session management, and persistent data storage.
+
+This modular structure improves maintainability, supports testing, and allows the application to use different database configurations for development and production.
