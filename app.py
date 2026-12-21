@@ -1,4 +1,4 @@
-
+from order import create_order, get_order
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 
 from menu import menu as MENU
@@ -88,6 +88,7 @@ def remove_from_cart():
 
     return redirect(url_for("view_cart"))
 
+
 @app.route("/checkout", methods=["POST"])
 def checkout():
     cart = session.get("cart", [])
@@ -98,18 +99,35 @@ def checkout():
 
     totals = calculate_totals(cart)
 
-    order = {
-        "items": cart.copy(),
-        "subtotal": totals["subtotal"],
-        "tax": totals["tax"],
-        "total": totals["total"]
-    }
+    try:
+        # Save the order permanently in SQLite
+        saved_order = create_order(
+            items=cart.copy(),
+            subtotal=totals["subtotal"],
+            tax=totals["tax"],
+            total=totals["total"]
+        )
 
-    session["last_order"] = order
-    session["cart"] = []
-    session.modified = True
+        # Keep the saved order for confirmation page
+        session["last_order"] = saved_order
 
-    return redirect(url_for("order_confirmation"))
+        order_ids = session.get("order_ids", [])
+
+        if saved_order["id"] not in order_ids:
+            order_ids.append(saved_order["id"])
+
+        session["order_ids"] = order_ids
+
+        # Clear the shopping cart after successful saving
+        session["cart"] = []
+        session.modified = True
+
+        return redirect(url_for("order_confirmation"))
+
+    except Exception:
+        app.logger.exception("Failed to save order")
+        flash("Could not place your order. Please try again.")
+        return redirect(url_for("view_cart"))
 
 
 @app.route("/order-confirmation")
@@ -120,7 +138,22 @@ def order_confirmation():
         return redirect(url_for("view_cart"))
 
     return render_template("confirmation.html", order=order)
+@app.route("/order-history")
+def order_history():
 
+    order_ids = session.get("order_ids", [])
+    orders = []
+
+    for order_id in reversed(order_ids):
+        order = get_order(order_id)
+
+        if order:
+            orders.append(order)
+
+    return render_template(
+        "order_history.html",
+        orders=orders
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLA7MA | Order History</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/cart.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">BLA<span>7</span>MA</div>
+
+    <nav>
+        <a href="{{ url_for('view_cart') }}">Menu</a>
+        <a href="{{ url_for('order_history') }}" class="active">
+            Order History
+        </a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="heading">
+        <p class="eyebrow">YOUR PREVIOUS ORDERS</p>
+        <h1>Order <span>History</span></h1>
+        <p>Track your previous orders.</p>
+    </section>
+
+    {% if orders %}
+
+        {% for order in orders %}
+
+        <section class="cart-section" style="margin-bottom:20px;">
+
+            <h2>Order #{{ order.id }}</h2>
+
+            <p>Status: {{ order.status.title() }}</p>
+            <p>Date: {{ order.created_at }}</p>
+
+            <hr>
+
+            {% for item in order["items"] %}
+                <p>
+                    {{ item.item.title() }}
+                    ({{ item.size or "Regular" }})
+                    x {{ item.quantity }}
+                </p>
+            {% endfor %}
+
+            <div class="totals">
+                <p>
+                    Subtotal:
+                    <strong>{{ "%.2f"|format(order.subtotal) }} EGP</strong>
+                </p>
+
+                <p>
+                    Tax:
+                    <strong>{{ "%.2f"|format(order.tax) }} EGP</strong>
+                </p>
+
+                <div class="total">
+                    Total:
+                    <strong>{{ "%.2f"|format(order.total) }} EGP</strong>
+                </div>
+            </div>
+
+        </section>
+
+        {% endfor %}
+
+    {% else %}
+
+        <section class="cart-section">
+            <div class="empty">
+                <h3>No Previous Orders</h3>
+                <p>You haven't placed any orders yet.</p>
+            </div>
+        </section>
+
+    {% endif %}
+
+    <a href="{{ url_for('view_cart') }}">← Back to Menu</a>
+
+</main>
+
+</body>
+</html>

@@ -35,6 +35,18 @@
 
         <h2>Order Summary</h2>
 
+        <div class="order-info">
+            <p>
+                Order ID:
+                <strong>{{ order.get("id", "N/A") }}</strong>
+            </p>
+        
+            <p>
+                Status:
+                <strong>{{ order.get("status", "placed").title() }}</strong>
+            </p>
+        </div>
+
         {% for item in order["items"] %}
         <div class="cart-item">
             <div>
