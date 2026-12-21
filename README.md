@@ -1,60 +1,80 @@
 # BLA7MA Restaurant Ordering System
 
-A full-stack restaurant ordering and management web application built with Python, Flask, SQLAlchemy, and PostgreSQL.
+A full-stack restaurant ordering and management web application built using Python, Flask, and SQLAlchemy.
+
+BLA7MA allows customers to register, log in, browse restaurant menus, add multiple items to their shopping carts, place orders, and track their order history. Administrators can manage menu items, prices, availability, and customer orders.
+
+---
 
 ## 1. Project Overview
 
-BLA7MA is a web-based restaurant ordering system that provides customers with an easy way to browse food items, manage shopping carts, place orders, and track their order history.
+BLA7MA is designed to provide a convenient online restaurant ordering experience.
 
-The system also provides an administrative interface for managing menu items, prices, availability, and customer orders.
+The system includes two main interfaces:
 
-The application uses authentication to protect customer and administrative functionality.
+- **Customer Interface:** Account registration, login, menu browsing, shopping cart, checkout, order confirmation, and personal dashboard.
+- **Administrator Interface:** Menu management, price updates, item availability, deletion, and order management.
+
+The application uses a database to store user accounts, menu items, orders, and order details.
+
+---
 
 ## 2. Main Features
 
 ### Customer Features
+
 - User registration and login.
 - Secure password hashing.
-- Authentication-protected access.
-- Browse restaurant menu with food images.
+- Authentication and session management.
+- Login required before accessing the restaurant.
+- Browse restaurant menu items.
+- Display food images, categories, and prices.
 - Search and filter menu items.
-- View product prices and available sizes.
-- Add multiple products to the shopping cart.
+- Add multiple food items to the shopping cart.
+- Select different sizes when available.
 - Update item quantities.
-- Remove products from the cart.
-- Automatic subtotal, tax (10%), and total calculation.
-- Checkout and order confirmation.
+- Remove items from the cart.
+- Calculate subtotal, tax (10%), and total.
+- Checkout with multiple items in one order.
+- Order confirmation page.
 - Personal customer dashboard.
-- View personal order history.
+- View previous orders and total spending.
 
 ### Administrator Features
-- Admin authentication and role-based access.
+
+- Administrator authentication.
+- Role-based access control.
 - Add new menu items.
 - Update menu item prices.
+- Support single-price and size-based items.
 - Delete menu items.
 - Change item availability.
 - View and manage customer orders.
 - Update order statuses.
+
+---
 
 ## 3. Technologies Used
 
 | Technology | Purpose |
 |---|---|
 | Python 3.12 | Backend programming |
-| Flask | Web application framework |
+| Flask | Web framework |
 | Flask-SQLAlchemy | Database ORM |
-| PostgreSQL (Neon) | Production database |
-| SQLite | Local development and testing |
+| SQLite | Local development database |
+| PostgreSQL | Production database |
+| Neon | Hosted PostgreSQL database |
 | Flask-Login | User authentication |
 | Flask-WTF | CSRF protection |
 | HTML5 | Page structure |
-| CSS3 | Interface styling |
-| JavaScript | Client-side interactions |
-| Git & GitHub | Version control |
-| GitHub Actions | Continuous integration |
-| Gunicorn | Production WSGI server |
-| Nixpacks | Deployment build configuration |
-| EthioDeploy | Application hosting |
+| CSS3 | User interface styling |
+| JavaScript | Interactive features |
+| Git | Version control |
+| GitHub | Source code hosting |
+| GitHub Actions | Automated testing |
+| EthioDeploy | Application hosting and deployment |
+
+---
 
 ## 4. Project Structure
 
@@ -99,10 +119,6 @@ BLA7MA/
 │       └── test_menu_routes.py
 │
 ├── tests/
-│   ├── test_billing.py
-│   ├── test_menu.py
-│   ├── test_menu_service.py
-│   ├── test_order.py
 │   ├── test_cart.py
 │   └── test_checkout.py
 │
@@ -110,15 +126,19 @@ BLA7MA/
 ├── main.py
 ├── menu.py
 ├── menu_service.py
+├── cart.py
 ├── order.py
 ├── billing.py
 ├── requirements.txt
 └── README.md
 ```
 
+---
+
 ## 5. Installation and Local Setup
 
 ### Requirements
+
 - Python 3.12
 - Git
 - pip
@@ -136,7 +156,7 @@ cd BLA7MA
 py -3.12 -m venv .venv
 ```
 
-### Step 3: Activate the Environment
+### Step 3: Activate the Virtual Environment
 
 Windows:
 
@@ -153,6 +173,7 @@ source .venv/bin/activate
 ### Step 4: Install Dependencies
 
 ```bash
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
@@ -160,128 +181,186 @@ python -m pip install -r requirements.txt
 
 Create a `.env.local` file in the project root.
 
-Configure:
+For local development with SQLite:
 
 ```env
 SECRET_KEY=local-development-key
 DATABASE_URL=sqlite:///bla7ma.db
 ```
 
-Use a valid database connection string and never commit production credentials to GitHub.
+**Important:**
+- Use a secure, randomly generated SECRET_KEY outside local development.
+- Never commit `.env.local` or production credentials to GitHub.
+- Production environment variables must be configured through the hosting platform.
 
 ### Step 6: Run the Application
 
-Run the Flask application using its application factory:
-
 ```bash
-flask --app "web_app:create_app" run
+python app.py
 ```
 
-Open the following address:
+Open your browser:
 
 ```text
 http://127.0.0.1:5000
 ```
 
-## 6. Database Configuration
+---
 
-The application uses Flask-SQLAlchemy for database operations.
+## 6. Running Automated Tests
 
-- SQLite can be used for local development and automated tests.
-- Neon PostgreSQL is used for production deployment.
-- Database configuration is provided through environment variables.
-- SQLAlchemy manages database models and relationships.
+The project uses Python's built-in `unittest` framework.
 
-## 7. Automated Testing
-
-Run the complete automated test suite:
+Run all tests:
 
 ```bash
 python -m unittest discover -v
 ```
 
-The tests cover:
+### Test Coverage
+
+The automated test suite covers:
 
 - Billing calculations.
-- Menu validation and operations.
-- Menu management services.
-- Order calculations.
-- Shopping cart operations.
-- Adding multiple products.
+- Tax calculations.
+- Menu validation.
+- Menu service operations.
+- Shopping cart functionality.
+- Adding multiple items.
 - Quantity updates and item removal.
-- Checkout and order confirmation.
+- Checkout operations.
+- Order creation and confirmation.
 - User registration and authentication.
-- Authentication protection.
-- Administrative menu routes.
+- Login and logout.
+- Dashboard access protection.
+- Menu administration.
+- Administrator authorization.
 
-### Latest Verified Test Results
+### Test Results
 
-```text
-Ran 59 tests
+The project successfully passed **59 automated tests** in the latest reported successful test run.
 
-OK
-```
+---
 
-All 59 tests passed in the latest verified test execution.
+## 7. Continuous Integration and Deployment (CI/CD)
 
-## 8. Continuous Integration (CI)
+BLA7MA uses GitHub Actions and EthioDeploy to automate software testing and application deployment.
 
-GitHub Actions is configured to automatically install project dependencies and execute the Python test suite.
+### 7.1 Continuous Integration (CI)
 
-Workflow location:
+GitHub Actions automatically runs the Python test suite when:
 
-```text
-.github/workflows/python-tests.yml
-```
+- Code is pushed to any branch.
+- A Pull Request targets the main branch.
 
-The workflow runs on pushes to branches and pull requests targeting the main branch.
+The CI workflow performs the following steps:
 
-GitHub Actions provides automated verification of the project's test suite.
+1. Checks out the repository.
+2. Sets up Python 3.12.
+3. Installs project dependencies.
+4. Verifies required environment dependencies.
+5. Executes all automated tests using unittest.
 
-## 9. Production Deployment
+**Workflow Configuration:**
 
-BLA7MA is deployed using EthioDeploy.
+`.github/workflows/python-tests.yml`
 
-### Production Configuration
+### 7.2 Continuous Deployment (CD)
 
-- Hosting: EthioDeploy.
-- Application framework: Flask.
-- Production server: Gunicorn.
-- Build system: Nixpacks.
-- Production database: Neon PostgreSQL.
-- Configuration: Environment variables.
+EthioDeploy is connected to the GitHub repository and configured to deploy the application from the main branch.
 
-### Production Start Command
+The deployment process includes:
 
-```bash
-gunicorn --bind 0.0.0.0:$PORT "web_app:create_app()"
-```
+- Retrieving the latest source code.
+- Installing required dependencies.
+- Building and starting the Flask application.
+- Performing deployment health checks.
 
-### Live Application
+New commits pushed to the configured production branch trigger the deployment process.
 
-**Main Website:**
+### 7.3 Pipeline Monitoring and Failure Handling
 
-https://bla7ma.ethiodeploy.app/
+The project uses the following monitoring mechanisms:
 
-**Restaurant Menu:**
+- GitHub Actions displays test execution results.
+- Failed test runs provide error logs for debugging.
+- EthioDeploy provides deployment status and build logs.
+- Failed deployments can be investigated and manually redeployed.
+
+### 7.4 Production Deployment
+
+**Live Application:**
 
 https://bla7ma.ethiodeploy.app/menu
 
-The deployed application was manually tested, including authentication, menu browsing, shopping cart operations, checkout, customer dashboard, and administrative functionality.
+**Hosting Platform:** EthioDeploy
 
-## 10. Engineering Documentation
+**Production Branch:** main
 
-Additional engineering documentation is available in the `docs/` directory.
+### 7.5 Test Results
+
+The automated test suite successfully passed all 59 tests in the latest reported successful run.
+
+GitHub Actions is configured to execute tests automatically on supported pushes and pull requests.
+
+---
+
+## 8. Database Configuration
+
+The application uses SQLAlchemy for database operations.
+
+### Local Development
+
+SQLite is used for local development.
+
+### Production Environment
+
+PostgreSQL is used as the production database, hosted through Neon.
+
+The database connection is configured using the `DATABASE_URL` environment variable.
+
+The application includes database models for:
+
+- Users
+- Menu Items
+- Orders
+- Order Items
+
+---
+
+## 9. Documentation
+
+Additional technical and project management documentation is available in the `docs/` directory.
 
 | Document | Description |
 |---|---|
 | SRS | Software Requirements Specification |
-| Project Backlog | Agile project tasks and tracking |
-| Scrum Meeting Notes | Team meeting documentation |
-| Class Diagram | Application classes and relationships |
-| Sequence Diagram | Ordering workflow |
-| Use Case Diagram | Actors and system interactions |
+| Project Backlog | Agile task tracking |
+| Scrum Meeting Notes | Team meeting records |
+| Class Diagram | Main application classes and relationships |
+| Sequence Diagram | Customer ordering workflow |
+| Use Case Diagram | System actors and interactions |
 | System Architecture | Application architecture |
+
+---
+
+## 10. Version Control and Collaboration
+
+Git and GitHub are used to manage source code and team collaboration.
+
+The project uses:
+
+- Git commits to track changes.
+- GitHub branches for development.
+- Pull Requests for reviewing and merging contributions.
+- GitHub Issues to organize tasks and project milestones.
+- GitHub Actions for automated testing.
+
+Repository:
+
+https://github.com/OmarMagic2274/BLA7MA
+
+---
 
 ## 11. Team Members
 
@@ -289,14 +368,20 @@ Additional engineering documentation is available in the `docs/` directory.
 - **Ibrahim:** Menu management and menu functionality.
 - **Fares:** Order management and shopping cart/checkout contributions.
 
+---
+
 ## 12. Future Improvements
+
+Potential future enhancements include:
 
 - Online payment gateway integration.
 - Delivery tracking.
-- Advanced reporting and analytics.
-- Additional integration and security tests.
-- Improved customer experience.
+- Improved reporting and analytics.
+- Customer reviews and ratings.
+- Additional automated integration tests.
+- Enhanced administrator analytics.
 
 ---
 
 **BLA7MA Restaurant Ordering System — Phase 2 Project**
+
