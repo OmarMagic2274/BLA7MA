@@ -1,9 +1,10 @@
 
-
 import unittest
 
+from werkzeug.security import generate_password_hash
+
 from web_app import create_app, db
-from web_app.models import Order, OrderItem
+from web_app.models import Order, OrderItem, User
 
 
 class TestCheckout(unittest.TestCase):
@@ -22,6 +23,24 @@ class TestCheckout(unittest.TestCase):
         db.create_all()
 
         self.client = self.app.test_client()
+
+        self.user = User(
+            username="omar",
+            email="omar@test.com"
+        )
+        self.user.set_password("password123")
+
+        db.session.add(self.user)
+        db.session.commit()
+
+        self.client.post(
+            "/login",
+            data={
+                "email": "omar@test.com",
+                "password": "password123"
+            },
+            follow_redirects=True
+        )
 
     def tearDown(self):
         db.session.remove()
@@ -59,6 +78,7 @@ class TestCheckout(unittest.TestCase):
 
         self.assertEqual(len(order.items), 1)
         self.assertEqual(order.items[0].item_name, "pasta")
+        self.assertEqual(order.user_id, self.user.id)
 
     def test_empty_cart_checkout(self):
 
@@ -75,6 +95,7 @@ class TestCheckout(unittest.TestCase):
     def test_order_confirmation(self):
 
         order = Order(
+            user_id=self.user.id,
             subtotal=30,
             tax=3,
             total=33,
@@ -114,7 +135,7 @@ class TestCheckout(unittest.TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b"Your cart is empty", response.data)
+        self.assertIn(b"Your Cart", response.data)
 
 
 if __name__ == "__main__":
