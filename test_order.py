@@ -1,5 +1,7 @@
 
 import unittest
+from io import StringIO
+from contextlib import redirect_stdout
 
 from order import (
     add_item,
@@ -10,41 +12,121 @@ from order import (
 
 class TestOrder(unittest.TestCase):
 
-    def test_add_item(self):
-        order = []
-        add_item(order, "rice", "small", 25)
+    def setUp(self):
+        self.order = []
 
-        self.assertEqual(len(order), 1)
-        self.assertEqual(order[0]["item"], "rice")
+    def test_add_item(self):
+
+        add_item(
+            self.order,
+            "rice",
+            "small",
+            25
+        )
+
+        self.assertEqual(len(self.order), 1)
+        self.assertEqual(self.order[0]["item"], "rice")
+        self.assertEqual(self.order[0]["size"], "small")
+        self.assertEqual(self.order[0]["price"], 25)
 
     def test_add_multiple_items(self):
-        order = []
 
-        add_item(order, "rice", "small", 25)
-        add_item(order, "steak", None, 300)
+        add_item(self.order, "rice", "small", 25)
+        add_item(self.order, "steak", None, 300)
 
-        self.assertEqual(len(order), 2)
+        self.assertEqual(len(self.order), 2)
 
     def test_calculate_subtotal(self):
-        order = [
-            {"item": "rice", "size": "small", "price": 25},
-            {"item": "steak", "size": None, "price": 300}
-        ]
 
-        self.assertEqual(calculate_subtotal(order), 325)
+        add_item(self.order, "rice", "small", 25)
+        add_item(self.order, "steak", None, 300)
+
+        self.assertEqual(
+            calculate_subtotal(self.order),
+            325
+        )
 
     def test_empty_order(self):
-        order = []
 
-        self.assertEqual(calculate_subtotal(order), 0)
+        self.assertEqual(
+            calculate_subtotal(self.order),
+            0
+        )
 
     def test_fixed_price_item(self):
-        order = []
 
-        add_item(order, "steak", None, 300)
+        add_item(
+            self.order,
+            "steak",
+            None,
+            300
+        )
 
-        self.assertIsNone(order[0]["size"])
-        self.assertEqual(order[0]["price"], 300)
+        self.assertIsNone(self.order[0]["size"])
+        self.assertEqual(self.order[0]["price"], 300)
+
+    def test_display_order_with_size(self):
+
+        add_item(
+            self.order,
+            "rice",
+            "large",
+            60
+        )
+
+        output = StringIO()
+
+        with redirect_stdout(output):
+            display_order(self.order)
+
+        result = output.getvalue()
+
+        self.assertIn("rice (large): 60 EGP", result)
+        self.assertIn("YOUR ORDER", result)
+
+    def test_display_order_without_size(self):
+
+        add_item(
+            self.order,
+            "steak",
+            None,
+            300
+        )
+
+        output = StringIO()
+
+        with redirect_stdout(output):
+            display_order(self.order)
+
+        result = output.getvalue()
+
+        self.assertIn("steak: 300 EGP", result)
+
+    def test_display_multiple_items(self):
+
+        add_item(self.order, "rice", "small", 25)
+        add_item(self.order, "steak", None, 300)
+
+        output = StringIO()
+
+        with redirect_stdout(output):
+            display_order(self.order)
+
+        result = output.getvalue()
+
+        self.assertIn("rice (small): 25 EGP", result)
+        self.assertIn("steak: 300 EGP", result)
+
+    def test_display_empty_order(self):
+
+        output = StringIO()
+
+        with redirect_stdout(output):
+            display_order(self.order)
+
+        result = output.getvalue()
+
+        self.assertIn("YOUR ORDER", result)
 
 
 if __name__ == "__main__":
